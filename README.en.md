@@ -2,6 +2,8 @@
 
 **Built with Fish Audio**　[简体中文](README.md) · [Interactive results and planner](https://huggingface.co/spaces/Naonao257/Drama3-Hybrid) · [Install](docs/en/install.md) · [Handbook](docs/en/index.md) · [For agents](llms.txt)
 
+> **v0.1 · Public preview.** Please use [GitHub Issues](https://github.com/chenhaoni/Drama3-Hybrid/issues) for bugs, suggestions and hardware reports. We especially welcome fresh installs, physical 8, 12 or 16 GB GPUs and PCs with 32 GB of RAM. Include your GPU, driver and steps to reproduce. Redact usernames, local paths and credentials. Keep private recordings out of reports.
+
 Turn a multi-speaker script into 44.1 kHz WAV files on Windows. Studio recommends a configuration using free GPU memory, available RAM and system commit headroom. The CLI, REST API and MCP tools use the same serial workflow.
 
 ![One RTX 5090 capped at 24 GiB, the same 59.54 seconds of audio in 266.37 s and 36.01 s](assets/comparison-en.svg)
@@ -39,3 +41,7 @@ Set-Location Drama3-Hybrid
 ## Usage
 
 An independent project. Original work is available under a [custom noncommercial license](LICENSE). Upstream software, weights and voices retain their own terms. Use authorized recordings and text. Keep Studio off public networks. [Credits and changes](NOTICE) · [Fish Audio Community License v1.0](LICENSE-Fish-Audio.txt)
+
+## Acknowledgments and inspiration
+
+[Strata](https://github.com/Niko1221/Strata/tree/296b59d2f73c8f04a805df29c2fa97655adace78) inspired our approach to placing individual experts across GPU and system memory. We thank Fish Audio and [Nebuluss/Drama-3](https://github.com/Nebuluss/Drama-3/tree/713d9520b6d39df200cde08d31074dffa1ffdfab) for the model and runtime components. [audio.cpp](https://github.com/0xShug0/audio.cpp/tree/d7d8dd26f5e9edd43098678ed2e7f88524ee58e5) informed our study of CPU inference.

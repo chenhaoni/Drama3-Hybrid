@@ -24,6 +24,8 @@ tags:
 
 **Built with Fish Audio**　·　[English](README.en.md)　·　[技术手册](docs/index.md)　·　[给 Agent](docs/agent.md)
 
+> **v0.1 · 公开预览版**　这是首个公开版本。首次安装或更换驱动时可能遇到兼容问题。欢迎在 [GitHub Issues](https://github.com/chenhaoni/Drama3-Hybrid/issues) 反馈问题、分享实测或提出建议，尤其期待实体 8、12、16 GB 显卡和 32 GB 内存主机的结果。请附显卡型号、驱动版本及复现步骤，隐去用户名、本机路径和凭证，避免上传私人录音。
+
 **3 个角色，18 句台词，59.54 秒成音。等待从 266.37 秒缩短至 36.01 秒。**
 
 在同一台 RTX 5090 上，限定 24 GiB 显存预算、固定提示和种子，连续配音吞吐量达到本机 Windows FP8 分阶段基线的 **7.40 倍**。两轮共 36 句生成码和波形逐位一致。计时从模型和角色就绪后开始，基线免计模型切换耗时。启动到首句完整波形另需约 33.78 秒。
@@ -62,3 +64,7 @@ $out = "runs/demo-" + [guid]::NewGuid().ToString("N")
 示例输入单位为 GiB。自动规划的 1,792 行与战报手动固定的 1,536 行有别。[上手与导出 WAV](docs/start.md) · [参数](docs/reference.md) · [Python 接入](docs/api.md) · [数据 JSON](data/benchmarks.json) · [CSV](data/summary.csv)
 
 独立研究项目。本页不提供模型、引擎安装包或私人声音。上游 [Drama 3](https://huggingface.co/fishaudio/drama-3) 及 [Fish Speech](https://github.com/fishaudio/fish-speech) 适用各自条款。[来源与许可](docs/sources.md) · [Notice](NOTICE.txt)
+
+## 致谢与思路启发
+
+[Strata](https://github.com/Niko1221/Strata/tree/296b59d2f73c8f04a805df29c2fa97655adace78) 启发了我们按专家分配显存与主机内存的做法。感谢 Fish Audio 和 [Nebuluss/Drama-3](https://github.com/Nebuluss/Drama-3/tree/713d9520b6d39df200cde08d31074dffa1ffdfab) 提供模型与运行时支持，也感谢 [audio.cpp](https://github.com/0xShug0/audio.cpp/tree/d7d8dd26f5e9edd43098678ed2e7f88524ee58e5) 为 CPU 推理调研提供参考。

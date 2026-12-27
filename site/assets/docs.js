@@ -11,9 +11,13 @@
  function current(){
    let index=0;
    for(let j=0;j<heads.length;j++)if(heads[j].getBoundingClientRect().top<=112)index=j;
+   if(window.scrollY>0 && window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2){
+     const requested=headingLinks.findIndex(a=>a.hash===location.hash);
+     index=requested>=0 && heads[requested].getBoundingClientRect().top>=0 ? requested : heads.length-1;
+   }
    headingLinks.forEach((v,i)=>{if(index===i)v.setAttribute('aria-current','location');else v.removeAttribute('aria-current');});
  }
- window.addEventListener('scroll',current,{passive:true});current();
+ window.addEventListener('scroll',current,{passive:true});window.addEventListener('hashchange',current);window.addEventListener('load',current);current();
  const clean=s=>s.toLowerCase().replace(/[-_]/g,' ').replace(/\s+/g,' ').trim();
  const entries=window.docIndex.map(x=>({...x,keys:clean(x.title+' '+x.label),hay:clean(x.title+' '+x.label+' '+x.text)}));
  function search(){

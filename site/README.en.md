@@ -4,6 +4,8 @@
 
 **Built with Fish Audio**　·　[简体中文](README.md)　·　[Guide](en/docs/index.md)　·　[Agent integration](en/docs/agent.md)
 
+> **v0.1 · Public preview.** Please use [GitHub Issues](https://github.com/chenhaoni/Drama3-Hybrid/issues) for bugs, suggestions and hardware reports. We especially welcome fresh installs, physical 8, 12 or 16 GB GPUs and PCs with 32 GB of RAM. Include your GPU, driver and steps to reproduce. Redact usernames, local paths and credentials. Keep private recordings out of reports.
+
 **Three voices. Eighteen lines. 59.54 seconds of speech in 36.01 seconds, down from 266.37.**
 
 With a 24 GiB allocation budget on one RTX 5090, the engine delivered **7.40×** the throughput of the local, two-stage Windows FP8 baseline. All 36 paired outputs across two rounds matched bit for bit, including float32 audio. Timing starts with the model and voices ready, and gives the baseline a free stage switch. Startup to the first complete waveform averaged 33.78 seconds separately.
@@ -42,3 +44,7 @@ $out = "runs/demo-" + [guid]::NewGuid().ToString("N")
 Inputs are available GiB. This example uses the planner's 1,792 rows. The benchmark fixed 1,536 rows. [Quickstart and WAV export](en/docs/start.md) · [Flags](en/docs/reference.md) · [Python API](en/docs/api.md) · [Data JSON](data/benchmarks.json) · [CSV](data/summary.csv)
 
 Independent research. This documentation package contains no model, engine installer or private voices. See [Drama 3](https://huggingface.co/fishaudio/drama-3), [Fish Speech](https://github.com/fishaudio/fish-speech), [terms and provenance](en/docs/sources.md) and [Notice](NOTICE.txt).
+
+## Acknowledgments and inspiration
+
+[Strata](https://github.com/Niko1221/Strata/tree/296b59d2f73c8f04a805df29c2fa97655adace78) inspired our approach to placing individual experts across GPU and system memory. We thank Fish Audio and [Nebuluss/Drama-3](https://github.com/Nebuluss/Drama-3/tree/713d9520b6d39df200cde08d31074dffa1ffdfab) for the model and runtime components. [audio.cpp](https://github.com/0xShug0/audio.cpp/tree/d7d8dd26f5e9edd43098678ed2e7f88524ee58e5) informed our study of CPU inference.

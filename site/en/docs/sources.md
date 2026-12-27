@@ -44,3 +44,11 @@ Before using or distributing upstream materials, review the applicable [Drama 3 
 Obtain permission to use voices, consider the intended use of generated content, and keep private or unlicensed recordings out of public packages. Review licensing, attribution and change notices for any future distribution of an engine, model or service.
 
 [License](../../LICENSE) · [Fish Audio Community License v1.0](../../LICENSE-Fish-Audio.txt)
+
+## Acknowledgments and inspiration
+
+We thank the [Strata](https://github.com/Niko1221/Strata/tree/296b59d2f73c8f04a805df29c2fa97655adace78) team for the idea of placing experts individually. We keep frequently used experts in GPU memory and bring others in from system memory as needed.
+
+We independently implemented the hybrid engine and local Studio for Drama 3’s FP8 speech model. We also studied [audio.cpp](https://github.com/0xShug0/audio.cpp/tree/d7d8dd26f5e9edd43098678ed2e7f88524ee58e5) while evaluating CPU inference. This distribution includes no source code from Strata or audio.cpp.
+
+Thanks to Fish Audio for the [Drama 3 model](https://huggingface.co/fishaudio/drama-3/tree/dd64a85cd82e9521f7202610ede97b367fc83946) and [Fish Speech](https://github.com/fishaudio/fish-speech/tree/1ff3c3ed2f80d3106a83909dd25b83129c3d816f). Local setup uses the Windows FP8 offload implementation from [Nebuluss/Drama-3](https://github.com/Nebuluss/Drama-3/tree/713d9520b6d39df200cde08d31074dffa1ffdfab) and applies its streaming frame callback patch to an isolated copy of Fish Speech.

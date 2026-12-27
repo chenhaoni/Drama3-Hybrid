@@ -2,6 +2,10 @@
 
 > Built with Fish Audio. Independent, local Windows CUDA research. Original work is available for noncommercial use under [LICENSE](LICENSE). Read [NOTICE](NOTICE) and [upstream terms](LICENSE-Fish-Audio.txt). Keep recordings, text, tokens, local paths and generated media private.
 
+## Public release v0.1
+
+The project is in early public preview. Studio API and MCP server versions identify the component separately. Check [GitHub Issues](https://github.com/chenhaoni/Drama3-Hybrid/issues) for reports. Obtain consent before posting. Remove private text, recordings, paths, credentials and logs that identify users.
+
 ## Select the right entry
 
 - [Installation](docs/en/install.md) · [中文安装](docs/install.md) · [CLI](docs/en/start.md) · [中文命令行](docs/start.md)

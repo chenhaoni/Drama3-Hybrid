@@ -2,6 +2,8 @@
 
 **Built with Fish Audio**　[English](README.en.md) · [交互实测与配置助手](https://huggingface.co/spaces/Naonao257/Drama3-Hybrid) · [安装](docs/install.md) · [技术手册](docs/index.md) · [Agent 入口](llms.txt)
 
+> **v0.1 · 公开预览版**　这是首个公开版本。首次安装或更换驱动时可能遇到兼容问题。欢迎在 [GitHub Issues](https://github.com/chenhaoni/Drama3-Hybrid/issues) 反馈问题、分享实测或提出建议，尤其期待实体 8、12、16 GB 显卡和 32 GB 内存主机的结果。请附显卡型号、驱动版本及复现步骤，隐去用户名、本机路径和凭证，避免上传私人录音。
+
 把多角色台词保存成 44.1 kHz WAV。工作台会读取可用显存、内存和 Windows 提交余量，给出运行建议。你也可以用命令行、REST 或 MCP 串行生成。
 
 ![同一台 RTX 5090 限额 24 GiB，生成同一批 59.54 秒台词，基线 266.37 秒，混合引擎 36.01 秒](assets/comparison-zh.svg)
@@ -39,3 +41,7 @@ Set-Location Drama3-Hybrid
 ## 使用范围
 
 独立项目，原创部分采用[自定义非商业许可](LICENSE)。上游代码、模型和声音分别受各自条款约束。请只使用已获授权的录音和文本，勿将工作台暴露到公网。[署名与改动](NOTICE) · [Fish Audio Community License v1.0](LICENSE-Fish-Audio.txt)
+
+## 致谢与思路启发
+
+[Strata](https://github.com/Niko1221/Strata/tree/296b59d2f73c8f04a805df29c2fa97655adace78) 启发了我们按专家分配显存与主机内存的做法。感谢 Fish Audio 和 [Nebuluss/Drama-3](https://github.com/Nebuluss/Drama-3/tree/713d9520b6d39df200cde08d31074dffa1ffdfab) 提供模型与运行时支持，也感谢 [audio.cpp](https://github.com/0xShug0/audio.cpp/tree/d7d8dd26f5e9edd43098678ed2e7f88524ee58e5) 为 CPU 推理调研提供参考。

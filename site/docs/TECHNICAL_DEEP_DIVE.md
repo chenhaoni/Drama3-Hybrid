@@ -639,3 +639,11 @@ W8 值是按固定顺序汇总所有矩阵码和尺度摘要后得到的指纹�
 请取得声音使用许可，明确合成内容的用途，避免上传私人角色和未经授权的录音。若要分发引擎、权重或服务，需要按实际分发内容重新核对许可、署名和改动说明。
 
 [License](../LICENSE) · [Fish Audio Community License v1.0](../LICENSE-Fish-Audio.txt)
+
+### 致谢与思路启发
+
+感谢 [Strata](https://github.com/Niko1221/Strata/tree/296b59d2f73c8f04a805df29c2fa97655adace78) 团队。我们从它的专家调度方式得到启发，让常用专家优先驻留显存，其余专家按需从主机内存调入。
+
+我们针对 Drama 3 的 FP8 语音模型独立实现了混合推理引擎和本地配音工作台。调研 CPU 推理路径时也参考了 [audio.cpp](https://github.com/0xShug0/audio.cpp/tree/d7d8dd26f5e9edd43098678ed2e7f88524ee58e5)。本项目的发布包未包含 Strata 或 audio.cpp 的源代码。
+
+感谢 Fish Audio 提供 [Drama 3 模型](https://huggingface.co/fishaudio/drama-3/tree/dd64a85cd82e9521f7202610ede97b367fc83946) 和 [Fish Speech](https://github.com/fishaudio/fish-speech/tree/1ff3c3ed2f80d3106a83909dd25b83129c3d816f)。本地安装使用 [Nebuluss/Drama-3](https://github.com/Nebuluss/Drama-3/tree/713d9520b6d39df200cde08d31074dffa1ffdfab) 的 Windows FP8 卸载实现，并在隔离的 Fish Speech 副本中应用该项目的流式帧回调补丁。

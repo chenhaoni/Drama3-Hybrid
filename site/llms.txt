@@ -2,6 +2,10 @@
 
 > Built with Fish Audio. Independent Windows CUDA research. This static package contains guides, a resource planner, examples and measured results. A separately configured local engine is required to synthesize speech. Paths are relative to this file.
 
+## Public release v0.1 / 公开预览版
+
+[GitHub Issues](https://github.com/chenhaoni/Drama3-Hybrid/issues) · Feedback and hardware reports are welcome. Redact personal data, credentials and recordings before sharing.
+
 ## Local software / 本机软件
 
 [GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [本地安装](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/install.md) · [工作台 · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.md) · [Agent 索引](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt)

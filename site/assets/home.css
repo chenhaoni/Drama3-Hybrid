@@ -107,3 +107,9 @@ h2{font-size:clamp(31px,3vw,48px);font-weight:700;letter-spacing:-.04em}
  .closing{border-radius:17px;align-items:start;flex-direction:column;padding:25px;margin-bottom:39px}.closing p,.explain p{font-size:15px}.explain{padding:44px 0}
 }
 @media(max-width:385px){.desk{padding:16px}.takearrows{gap:4px}.deskline strong svg{display:none}.intro .actions{gap:10px}.intro .actions a{font-size:14px}.intro h1{font-size:36px}.linecost strong{font-size:22px}.linecost{gap:8px}.linecost small{font-size:11px}.multiplier{font-size:13px}.board{padding:16px}.compareHead{align-items:start;flex-direction:column}}
+.intro .release-note{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:18px;color:#23483f;font-size:14px;line-height:1.55}
+.intro .release-note .stage{font-weight:650;white-space:nowrap}
+.intro .feedback{color:#08634a;font-weight:550;text-decoration:underline;text-decoration-color:#8ebca6;text-underline-offset:4px}
+.intro .feedback:hover{color:#10372e;text-decoration-color:currentColor}
+.intro .release-note+.actions{margin-top:19px}
+@media(max-width:520px){.intro .release-note{font-size:13px;margin-top:14px;column-gap:10px}.intro .release-note+.actions{margin-top:15px}}
