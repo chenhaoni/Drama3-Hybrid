@@ -40,7 +40,11 @@ Set-Location Drama3-Hybrid
 
 ## Usage
 
-An independent project. Original work is available under a [custom noncommercial license](LICENSE). Upstream software, weights and voices retain their own terms. Use authorized recordings and text. Keep Studio off public networks. [Credits and changes](NOTICE) · [Fish Audio Community License v1.0](LICENSE-Fish-Audio.txt)
+**Original work.** [MITNC-1.0](LICENSE) permits commercial use of this project's original code, Studio, documentation and examples subject to its conditions. Section 2 excludes Anthropic and the other parties defined there. Keep the required notices and preserve Section 2 when redistributing the work or derivatives.
+
+**Upstream materials.** The pinned Drama 3 weights and Fish Speech code remain subject to the [Fish Audio Community License v1.0](LICENSE-Fish-Audio.txt). Check its commercial use conditions before deployment. Hosted Services as defined there require a separate written agreement with Fish Audio. Other third-party rights still apply. Use authorized recordings and text, and keep Studio off public networks.
+
+[Credits and changes](NOTICE) · [License included in the v0.1 snapshot](https://github.com/chenhaoni/Drama3-Hybrid/blob/v0.1/LICENSE)
 
 ## Acknowledgments and inspiration
 

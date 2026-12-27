@@ -5,7 +5,7 @@ colorFrom: green
 colorTo: blue
 sdk: static
 license: other
-license_name: drama3-hybrid-nc-1.0
+license_name: mitnc-1.0
 license_link: LICENSE
 app_file: index.html
 pinned: false
@@ -20,7 +20,7 @@ tags:
 
 # Hybrid inference for Drama 3
 
-[GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [Install locally](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md) · [Studio · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.en.md) · [Agent index](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt) · [Noncommercial terms](LICENSE)
+[GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [Install locally](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md) · [Studio · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.en.md) · [Agent index](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt) · [Original work under MITNC-1.0](LICENSE)
 
 **Built with Fish Audio**　·　[简体中文](README.zh-CN.md)　·　[Guide](en/docs/index.md)　·　[Agent integration](en/docs/agent.md)
 
@@ -63,7 +63,7 @@ $out = "runs/demo-" + [guid]::NewGuid().ToString("N")
 
 Inputs are available GiB. This example uses the planner's 1,792 rows. The benchmark fixed 1,536 rows. [Quickstart and WAV export](en/docs/start.md) · [Flags](en/docs/reference.md) · [Python API](en/docs/api.md) · [Data JSON](data/benchmarks.json) · [CSV](data/summary.csv)
 
-Independent research. This documentation package contains no model, engine installer or private voices. See [Drama 3](https://huggingface.co/fishaudio/drama-3), [Fish Speech](https://github.com/fishaudio/fish-speech), [terms and provenance](en/docs/sources.md) and [Notice](NOTICE.txt).
+This project’s original work is available for commercial use subject to MITNC-1.0, including the exclusions in Section 2. [Fish Audio's terms](LICENSE-Fish-Audio.txt) apply separately to Drama 3 and Fish Speech. This documentation package contains no model, engine installer or private voices. See [Drama 3](https://huggingface.co/fishaudio/drama-3), [Fish Speech](https://github.com/fishaudio/fish-speech), [terms and provenance](en/docs/sources.md) and [Notice](NOTICE.txt).
 
 ## Acknowledgments and inspiration
 

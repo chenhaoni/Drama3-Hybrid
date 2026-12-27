@@ -9,7 +9,7 @@
 - Windows x64、可运行 PyTorch 2.8.0 cu129 的 NVIDIA 显卡和驱动。硬件容量够用仍需满足驱动、算子和 Triton 的兼容要求。CPU 和磁盘负责分担存储与调度，合成需要 CUDA。
 - 安装 [Git](https://git-scm.com/download/win) 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)，在 PowerShell 中确认 `git --version` 和 `uv --version` 可用。安装器使用 64 位 Python 3.12。
 - 选一个短英文路径。默认下载约 42 GB 模型，另需约 30.04 GiB 专家库、2.23 GiB W8 缓存、虚拟环境和下载临时空间。建议预留 **100 GiB 以上**，这是空间预算估算。可用内存、提交余量和可用显存对选档均有影响。
-- 阅读[本项目许可](../LICENSE)、[改动与署名](../NOTICE)和[上游许可](../LICENSE-Fish-Audio.txt)。仅限非商业用途，工作台和接口仅供本机使用。不要公开录音、角色库或访问凭证。
+- 阅读[本项目许可](../LICENSE)、[改动与署名](../NOTICE)和[上游许可](../LICENSE-Fish-Audio.txt)。项目原创部分采用 MITNC-1.0。Drama 3 和 Fish Speech 另受 Fish Audio Community License v1.0 约束，商用及托管服务请先核对第 III 节。工作台和接口仅供本机使用。不要公开录音、角色库或访问凭证。
 
 ## 首次安装
 

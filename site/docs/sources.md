@@ -39,7 +39,7 @@ W8 值是按固定顺序汇总所有矩阵码和尺度摘要后得到的指纹�
 
 公开资料包含说明页、资源计算器、汇总结果、归一化音量轮廓、示例请求和离线检查工具。无可播放的角色音频、私人参考音、声学码、模型权重、缓存、虚拟环境和原始试验目录。示例文本仅用于说明格式。
 
-使用或分发上游材料前，请阅读对应版本的 [Drama 3 许可](https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE)、[Fish Speech 许可](https://github.com/fishaudio/fish-speech/blob/1ff3c3ed2f80d3106a83909dd25b83129c3d816f/LICENSE) 和 [Notice](../NOTICE.txt)。模型链接指向当前公开条款，实际使用时还需对照本地固定版本随附的协议。各组件保留各自的授权条件。项目原创代码、文档和示例采用自定义非商业许可。上游材料和声音的权利单独处理。
+使用或分发上游材料前，请阅读对应版本的 [Drama 3 许可](https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE)、[Fish Speech 许可](https://github.com/fishaudio/fish-speech/blob/1ff3c3ed2f80d3106a83909dd25b83129c3d816f/LICENSE) 和 [Notice](../NOTICE.txt)。模型链接指向当前公开条款，实际使用时还需对照本地固定版本随附的协议。项目原创部分采用 MITNC-1.0，允许符合条件的使用者商用。第 2 条排除了 Anthropic 及其中定义的其他主体。再分发时请遵守第 1 条的声明和传递要求。Drama 3 权重与 Fish Speech 代码仍受 Fish Audio Community License v1.0 约束。商用须满足上游条件，提供其第 III 节定义的托管服务须另签书面协议。其他第三方材料和声音需另行核对授权。
 
 请取得声音使用许可，明确合成内容的用途，避免上传私人角色和未经授权的录音。若要分发引擎、权重或服务，需要按实际分发内容重新核对许可、署名和改动说明。
 

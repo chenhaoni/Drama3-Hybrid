@@ -1,6 +1,6 @@
 # Drama 3 混合推理引擎
 
-[GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [本地安装](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/install.md) · [工作台 · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.md) · [Agent 索引](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt) · [自定义非商业许可](LICENSE)
+[GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [本地安装](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/install.md) · [工作台 · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.md) · [Agent 索引](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt) · [原创部分采用 MITNC-1.0](LICENSE)
 
 **Built with Fish Audio**　·　[English](README.en.md)　·　[技术手册](docs/index.md)　·　[给 Agent](docs/agent.md)
 
@@ -43,7 +43,7 @@ $out = "runs/demo-" + [guid]::NewGuid().ToString("N")
 
 示例输入单位为 GiB。自动规划的 1,792 行与战报手动固定的 1,536 行有别。[上手与导出 WAV](docs/start.md) · [参数](docs/reference.md) · [Python 接入](docs/api.md) · [数据 JSON](data/benchmarks.json) · [CSV](data/summary.csv)
 
-独立研究项目。本页不提供模型、引擎安装包或私人声音。上游 [Drama 3](https://huggingface.co/fishaudio/drama-3) 及 [Fish Speech](https://github.com/fishaudio/fish-speech) 适用各自条款。[来源与许可](docs/sources.md) · [Notice](NOTICE.txt)
+项目原创部分可在遵守 MITNC-1.0 及第 2 条排除条款的前提下商用。本页不提供模型、引擎安装包或私人声音。上游 [Drama 3](https://huggingface.co/fishaudio/drama-3) 及 [Fish Speech](https://github.com/fishaudio/fish-speech) 另受 [Fish Audio 许可](LICENSE-Fish-Audio.txt) 约束。[来源与许可](docs/sources.md) · [Notice](NOTICE.txt)
 
 ## 致谢与思路启发
 

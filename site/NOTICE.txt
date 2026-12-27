@@ -3,8 +3,19 @@ Built with Fish Audio
 These Fish Audio Materials are licensed under the Fish Audio Community License, Version 1.0. Copyright © 39 AI, INC. All Rights Reserved.
 
 Drama 3 Hybrid is an independent research project by chenhaoni. No affiliation
-with or endorsement by Fish Audio is implied. The original contributions are
-published under the custom noncommercial terms in LICENSE.
+with or endorsement by Fish Audio is implied. The project's original contributions
+are available under MITNC-1.0 (LicenseRef-MITNC-1.0). See LICENSE for the
+notice requirements, Section 2 exclusions and other conditions.
+
+This grant covers only the rights held by the project author. It grants no
+rights in third-party software, models, weights, voices or recordings. The
+pinned Drama 3 and Fish Speech materials remain subject to the Fish Audio
+Community License v1.0. Review its Sections III and IV before commercial
+use or distribution. Hosted Services as defined there require separate
+written permission from Fish Audio.
+
+MITNC-1.0 template
+https://github.com/the-shop/mitnc/blob/5230ebdd3ca877695d18482a0c079fd1074df595/LICENSE
 
 The setup script obtains these external materials on the user's own machine.
 Fish Speech (original code)

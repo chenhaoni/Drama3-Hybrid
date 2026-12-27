@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [Install](../docs/en/install.md) · [Agent entry](../llms.txt) · [CLI](../docs/en/start.md)
 
-**Built with Fish Audio** · Local use · [Custom noncommercial terms](../LICENSE)
+**Built with Fish Audio** · Local use · [Original work under MITNC-1.0](../LICENSE) · [Drama 3 and Fish Speech terms](../LICENSE-Fish-Audio.txt)
 
 ## Start with one line
 

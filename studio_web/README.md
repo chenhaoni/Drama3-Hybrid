@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [安装](../docs/install.md) · [Agent 入口](../llms.txt) · [CLI](../docs/start.md)
 
-**Built with Fish Audio** · 本地使用 · [自定义非商业许可](../LICENSE)
+**Built with Fish Audio** · 本地使用 · [原创部分采用 MITNC-1.0](../LICENSE) · [Drama 3 与 Fish Speech 许可](../LICENSE-Fish-Audio.txt)
 
 ## 从一句话开始
 

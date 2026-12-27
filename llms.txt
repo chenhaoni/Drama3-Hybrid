@@ -1,6 +1,6 @@
 # Drama 3 Hybrid · Agent entry / 机器入口
 
-> Built with Fish Audio. Independent, local Windows CUDA research. Original work is available for noncommercial use under [LICENSE](LICENSE). Read [NOTICE](NOTICE) and [upstream terms](LICENSE-Fish-Audio.txt). Keep recordings, text, tokens, local paths and generated media private.
+> Built with Fish Audio. Independent, local Windows CUDA research. [MITNC-1.0](LICENSE) covers original work only. Commercial use is subject to its terms, including Section 2. Drama 3 and Fish Speech have separate terms. Read [NOTICE](NOTICE) and [upstream terms](LICENSE-Fish-Audio.txt). Keep recordings, text, tokens, local paths and generated media private.
 
 ## Public release v0.1
 

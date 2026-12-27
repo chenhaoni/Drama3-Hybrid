@@ -9,7 +9,7 @@ This local research engine targets a pinned Drama 3 revision. The installer asse
 - Use 64-bit Windows with an NVIDIA GPU and driver compatible with PyTorch 2.8.0 cu129. The driver, kernels and Triton must also support your hardware. CPU memory and disk help with placement. Synthesis requires CUDA.
 - Install [Git](https://git-scm.com/download/win) and [uv](https://docs.astral.sh/uv/getting-started/installation/). Check `git --version` and `uv --version` in PowerShell. Setup uses 64-bit Python 3.12.
 - Choose a short ASCII path. Allow about 42 GB for the checkpoint, 30.04 GiB for packed experts and 2.23 GiB for W8, plus the environment and temporary downloads. **100 GiB or more free** is a planning estimate. Available RAM, commit headroom and free VRAM all affect admission.
-- Review the [project terms](../../LICENSE), [attribution and changes](../../NOTICE) and [upstream terms](../../LICENSE-Fish-Audio.txt). Use only for noncommercial purposes. Keep Studio and its APIs local. Keep recordings, voice libraries and credentials private.
+- Review the [project terms](../../LICENSE), [attribution and changes](../../NOTICE) and [upstream terms](../../LICENSE-Fish-Audio.txt). MITNC-1.0 covers original contributions. For Drama 3 and Fish Speech, check Section III of the Fish Audio Community License v1.0 before commercial use or hosting. Keep Studio and its APIs local. Keep recordings, voice libraries and credentials private.
 
 ## First setup
 

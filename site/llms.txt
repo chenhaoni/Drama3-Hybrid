@@ -12,7 +12,7 @@
 
 [GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [本地安装](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/install.md) · [工作台 · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.md) · [Agent 索引](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt)
 
-[Custom noncommercial license](LICENSE) · [Upstream](LICENSE-Fish-Audio.txt)
+[MITNC-1.0 for original work](LICENSE) · [Separate terms for Drama 3 and Fish Speech](LICENSE-Fish-Audio.txt)
 
 ## English
 

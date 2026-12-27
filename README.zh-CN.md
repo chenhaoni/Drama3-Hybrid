@@ -40,7 +40,11 @@ Set-Location Drama3-Hybrid
 
 ## 使用范围
 
-独立项目，原创部分采用[自定义非商业许可](LICENSE)。上游代码、模型和声音分别受各自条款约束。请只使用已获授权的录音和文本，勿将工作台暴露到公网。[署名与改动](NOTICE) · [Fish Audio Community License v1.0](LICENSE-Fish-Audio.txt)
+**项目原创部分**　原创代码、工作台、文档和示例采用 [MITNC-1.0](LICENSE)。符合许可条件的使用者可以商用。第 2 条排除了 Anthropic 及该条定义的其他主体。再分发时须保留规定的声明，并确保第 2 条继续适用于相关衍生作品。
+
+**上游材料**　本项目使用的 Drama 3 权重及 Fish Speech 代码仍适用 [Fish Audio Community License v1.0](LICENSE-Fish-Audio.txt)。商用前请核对该协议的条件。提供协议所定义的托管服务需与 Fish Audio 另签书面协议。其他第三方权利仍然有效。请只使用已获授权的录音和文本，勿将工作台暴露到公网。
+
+[署名与改动](NOTICE) · [v0.1 快照随附许可](https://github.com/chenhaoni/Drama3-Hybrid/blob/v0.1/LICENSE)
 
 ## 致谢与思路启发
 
