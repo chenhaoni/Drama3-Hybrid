@@ -1,6 +1,6 @@
 # Drama 3 Hybrid · Local Voice Studio
 
-**Built with Fish Audio**　[简体中文](README.md) · [Interactive results and planner](https://huggingface.co/spaces/Naonao257/Drama3-Hybrid) · [Install](docs/en/install.md) · [Handbook](docs/en/index.md) · [For agents](llms.txt)
+**Built with Fish Audio**　[简体中文](README.zh-CN.md) · [Interactive results and planner](https://huggingface.co/spaces/Naonao257/Drama3-Hybrid) · [Install](docs/en/install.md) · [Handbook](docs/en/index.md) · [For agents](llms.txt)
 
 > **v0.1 · Public preview.** Please use [GitHub Issues](https://github.com/chenhaoni/Drama3-Hybrid/issues) for bugs, suggestions and hardware reports. We especially welcome fresh installs, physical 8, 12 or 16 GB GPUs and PCs with 32 GB of RAM. Include your GPU, driver and steps to reproduce. Redact usernames, local paths and credentials. Keep private recordings out of reports.
 

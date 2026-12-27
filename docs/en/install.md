@@ -1,6 +1,6 @@
 # Install on Windows
 
-[简体中文](../install.md) · [Home](../../README.en.md) · [Studio and MCP](../../studio_web/README.en.md) · [CLI](start.md)
+[简体中文](../install.md) · [Home](../../README.md) · [Studio and MCP](../../studio_web/README.en.md) · [CLI](start.md)
 
 This local research engine targets a pinned Drama 3 revision. The installer assembles the runtime from public sources. End-to-end setup and synthesis on an independent fresh machine are still unverified. Published measurements came from the existing research environment.
 

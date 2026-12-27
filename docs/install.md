@@ -1,6 +1,6 @@
 # 在 Windows 上安装
 
-[English](en/install.md) · [项目首页](../README.md) · [工作台与 MCP](../studio_web/README.md) · [CLI](start.md)
+[English](en/install.md) · [项目首页](../README.zh-CN.md) · [工作台与 MCP](../studio_web/README.md) · [CLI](start.md)
 
 这是一套针对固定版本 Drama 3 的本地研究工具。发布脚本可从公开源组装依赖，独立新机的完整安装与合成仍待验证。原始实测在已有的研究环境中完成。
 

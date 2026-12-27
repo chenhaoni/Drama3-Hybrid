@@ -1,32 +1,32 @@
-# Drama 3 Hybrid · 本地配音工作台
+# Drama 3 Hybrid · Local Voice Studio
 
-**Built with Fish Audio**　[English](README.en.md) · [交互实测与配置助手](https://huggingface.co/spaces/Naonao257/Drama3-Hybrid) · [安装](docs/install.md) · [技术手册](docs/index.md) · [Agent 入口](llms.txt)
+**Built with Fish Audio**　[简体中文](README.zh-CN.md) · [Interactive results and planner](https://huggingface.co/spaces/Naonao257/Drama3-Hybrid) · [Install](docs/en/install.md) · [Handbook](docs/en/index.md) · [For agents](llms.txt)
 
-> **v0.1 · 公开预览版**　这是首个公开版本。首次安装或更换驱动时可能遇到兼容问题。欢迎在 [GitHub Issues](https://github.com/chenhaoni/Drama3-Hybrid/issues) 反馈问题、分享实测或提出建议，尤其期待实体 8、12、16 GB 显卡和 32 GB 内存主机的结果。请附显卡型号、驱动版本及复现步骤，隐去用户名、本机路径和凭证，避免上传私人录音。
+> **v0.1 · Public preview.** Please use [GitHub Issues](https://github.com/chenhaoni/Drama3-Hybrid/issues) for bugs, suggestions and hardware reports. We especially welcome fresh installs, physical 8, 12 or 16 GB GPUs and PCs with 32 GB of RAM. Include your GPU, driver and steps to reproduce. Redact usernames, local paths and credentials. Keep private recordings out of reports.
 
-把多角色台词保存成 44.1 kHz WAV。工作台会读取可用显存、内存和 Windows 提交余量，给出运行建议。你也可以用命令行、REST 或 MCP 串行生成。
+Turn a multi-speaker script into 44.1 kHz WAV files on Windows. Studio recommends a configuration using free GPU memory, available RAM and system commit headroom. The CLI, REST API and MCP tools use the same serial workflow.
 
-![同一台 RTX 5090 限额 24 GiB，生成同一批 59.54 秒台词，基线 266.37 秒，混合引擎 36.01 秒](assets/comparison-zh.svg)
+![One RTX 5090 capped at 24 GiB, the same 59.54 seconds of audio in 266.37 s and 36.01 s](assets/comparison-en.svg)
 
-**3 个角色，18 句台词，59.54 秒成音。** 模型和角色就绪后，24 GiB 档平均用时从 266.37 秒降至 36.01 秒。7.40× 是这批台词的吞吐提升。另一次从启动工作进程到首句完整波形的计时为 33.78 秒，参考码已准备好。
+**Three speakers, 18 lines, 59.54 seconds of audio.** Once the model and voices were ready, the 24 GiB profile took 36.01 seconds on average, down from 266.37 seconds. The 7.40× figure describes matched batch throughput. A separate measurement from worker launch to the first complete line averaged 33.78 seconds with reference codes available.
 
-| 档位 | 本地显存采样峰值 | 基线用时 | 混合引擎用时 | 成音时长 | 结果 |
+| Profile | Sampled peak local VRAM | Baseline | Hybrid | Audio | Result |
 | --- | ---: | ---: | ---: | ---: | --- |
 | 24 GiB · FP8 | 14.37 GiB | 266.37 s | **36.01 s** | 59.54 s | 7.40× |
 | 16 GiB · FP8 | 12.38 GiB | 310.05 s | **44.10 s** | 59.54 s | 7.03× |
-| 12 GiB · FP8 | 10.39 GiB | 超出提交限额 | 142.75 s | 59.54 s | 需留意整机提交余量 |
-| 8 GiB · W8 | 6.00 GiB | 超出提交限额 | 111.47 s | 54.01 s | 有损，需检查尾音 |
+| 12 GiB · FP8 | 10.39 GiB | Commit limit exceeded | 142.75 s | 59.54 s | Check system commit |
+| 8 GiB · W8 | 6.00 GiB | Commit limit exceeded | 111.47 s | 54.01 s | Lossy, check endings |
 
-所有结果来自同一台 RTX 5090 和 127.11 GiB 主机的限额实验。尚未在实体小显存卡或 32 GB 内存主机验证。6.00 GiB 是一次采样峰值，不能据此推断最低显存。W8 的一组独立对照有 2/5 句触及长度上限。[对照方法与逐句数据](docs/measurements.md) · [质量与限制](docs/limits.md)
+All runs used limits on one RTX 5090 system with 127.11 GiB RAM. Smaller physical GPUs and 32 GB hosts remain unverified. The sampled 6.00 GiB peak does not establish a hardware minimum. Two of five lines in a separate W8 control hit the length cap. [Measurements](docs/en/measurements.md) · [Quality and limits](docs/en/limits.md)
 
-## 在自己的电脑上配音
+## Make your first recording
 
-![工作台预览，示例硬件和台词，输出目录已替换为占位路径](assets/studio-zh.png)
+![Studio preview with sample hardware, dialogue and a placeholder output path](assets/studio-en.png)
 
-*工作台界面预览。硬件数值、路径与台词均为示例。*
+*The Studio preview uses example hardware readings, text and paths.*
 
-1. 准备 Windows x64、兼容 CUDA 的 NVIDIA 显卡与驱动、Git 和 [uv](https://docs.astral.sh/uv/)。阅读[安装准备与许可](docs/install.md)，选择有充足空间的短英文路径。
-2. 打开 PowerShell 执行以下命令。安装脚本会下载并核对约 42 GB 的模型，另建约 32.3 GiB 缓存。已有固定版本可[复用](docs/install.md)。
+1. Prepare 64-bit Windows, a compatible NVIDIA CUDA GPU and driver, Git and [uv](https://docs.astral.sh/uv/). Review the [requirements and licenses](docs/en/install.md). Choose a short ASCII path with ample free storage.
+2. Run the following in PowerShell. Setup fetches and verifies about 42 GB of model files and builds about 32.3 GiB of caches. You can [reuse a matching checkpoint](docs/en/install.md).
 
 ```powershell
 git clone https://github.com/chenhaoni/Drama3-Hybrid.git
@@ -34,14 +34,14 @@ Set-Location Drama3-Hybrid
 .\bootstrap.ps1
 ```
 
-3. 双击 `启动本地配音工作台.cmd`，选择保存目录，加载引擎，先试一句短台词。工作台仅监听本机。首次安装流程仍待独立新机验证。
+3. Double-click `Start-Studio.cmd`, choose an output folder, load the engine and try a short line. Studio listens on the local machine only. Independent fresh-machine setup verification is still pending.
 
-[工作台与 REST / MCP](studio_web/README.md) · [从 CLI 到 WAV](docs/start.md) · [完整技术文档](docs/TECHNICAL_DEEP_DIVE.md) · [数据复核](docs/agent.md)
+[Studio and REST / MCP](studio_web/README.en.md) · [CLI to WAV](docs/en/start.md) · [Full technical guide](docs/en/TECHNICAL_DEEP_DIVE.md) · [Verify the data](docs/en/agent.md)
 
-## 使用范围
+## Usage
 
-独立项目，原创部分采用[自定义非商业许可](LICENSE)。上游代码、模型和声音分别受各自条款约束。请只使用已获授权的录音和文本，勿将工作台暴露到公网。[署名与改动](NOTICE) · [Fish Audio Community License v1.0](LICENSE-Fish-Audio.txt)
+An independent project. Original work is available under a [custom noncommercial license](LICENSE). Upstream software, weights and voices retain their own terms. Use authorized recordings and text. Keep Studio off public networks. [Credits and changes](NOTICE) · [Fish Audio Community License v1.0](LICENSE-Fish-Audio.txt)
 
-## 致谢与思路启发
+## Acknowledgments and inspiration
 
-[Strata](https://github.com/Niko1221/Strata/tree/296b59d2f73c8f04a805df29c2fa97655adace78) 启发了我们按专家分配显存与主机内存的做法。感谢 Fish Audio 和 [Nebuluss/Drama-3](https://github.com/Nebuluss/Drama-3/tree/713d9520b6d39df200cde08d31074dffa1ffdfab) 提供模型与运行时支持，也感谢 [audio.cpp](https://github.com/0xShug0/audio.cpp/tree/d7d8dd26f5e9edd43098678ed2e7f88524ee58e5) 为 CPU 推理调研提供参考。
+[Strata](https://github.com/Niko1221/Strata/tree/296b59d2f73c8f04a805df29c2fa97655adace78) inspired our approach to placing individual experts across GPU and system memory. We thank Fish Audio and [Nebuluss/Drama-3](https://github.com/Nebuluss/Drama-3/tree/713d9520b6d39df200cde08d31074dffa1ffdfab) for the model and runtime components. [audio.cpp](https://github.com/0xShug0/audio.cpp/tree/d7d8dd26f5e9edd43098678ed2e7f88524ee58e5) informed our study of CPU inference.
