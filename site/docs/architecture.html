@@ -15,8 +15,8 @@
 <body class="page-docs">
 <a class="skip" href="#main">跳到正文</a>
 <header class="mast"><div class="frame bar">
-<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
-<nav aria-label="主要页面"><a href="../index.html">首页</a><a href="../index.html#results">四档实测</a><a href="../plan.html">配置助手</a><a aria-current="page" href="index.html">技术手册</a></nav>
+<a class="brand" href="../zh/index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
+<nav aria-label="主要页面"><a href="../zh/index.html">首页</a><a href="../zh/index.html#results">四档实测</a><a href="../plan.html">配置助手</a><a aria-current="page" href="index.html">技术手册</a></nav>
 <a class="lang" data-language aria-label="Read in English" hreflang="en" href="../en/docs/architecture.html">EN</a>
 </div></header>
 <main id="main">
@@ -30,7 +30,7 @@
  <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>下载完整 Markdown ↓</a>
 </aside>
 <div class="reading">
- <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">技术手册</a><span>/</span>推理架构</div>
+ <div class="crumb"><a href="../zh/index.html">Drama 3</a><span>/</span><a href="index.html">技术手册</a><span>/</span>推理架构</div>
  <article><h1>一句台词的推理路径</h1>
  <div class="byline"><span>Built with Fish Audio</span><a href="architecture.md" download>本页 Markdown ↓</a></div>
  <p>Drama 3 的模型权重约为 36.88 GiB，其中约 30.01 GiB 是路由专家。<strong>容量问题</strong>是如何存放所有专家，<strong>延迟问题</strong>是如何迅速取到本步需要的那几个。引擎沿着这两个问题拆分工作，主要计算仍在 GPU 上完成。</p>

@@ -1,4 +1,4 @@
-# Drama 3 混合推理引擎 / Hybrid inference for Drama 3
+# Hybrid inference for Drama 3 / Drama 3 混合推理引擎
 
 > Built with Fish Audio. Independent Windows CUDA research. This static package contains guides, a resource planner, examples and measured results. A separately configured local engine is required to synthesize speech. Paths are relative to this file.
 
@@ -8,19 +8,11 @@
 
 ## Local software / 本机软件
 
-[GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [本地安装](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/install.md) · [工作台 · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.md) · [Agent 索引](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt)
-
 [GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [Install locally](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md) · [Studio · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.en.md) · [Agent index](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt)
 
+[GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [本地安装](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/install.md) · [工作台 · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.md) · [Agent 索引](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt)
+
 [Custom noncommercial license](LICENSE) · [Upstream](LICENSE-Fish-Audio.txt)
-
-## 简体中文
-
-- [项目卡](README.md) 先看同一段 59.54 秒成音的两种处理时间。
-- [完整技术手册](docs/TECHNICAL_DEEP_DIVE.md) 包含九章、复核方法和来源。
-- [Agent 接入](docs/agent.md) 说明结构化数据、代码位置和验收顺序。
-- [快速上手](docs/start.md) · [规划与参数](docs/reference.md) · [会话与数据](docs/api.md)
-- [架构](docs/architecture.md) · [实测依据](docs/measurements.md) · [限制与排错](docs/limits.md) · [来源与许可](docs/sources.md)
 
 ## English
 
@@ -28,6 +20,14 @@
 - [Agent guide](en/docs/agent.md) with the schema, source map and acceptance sequence
 - [Quickstart](en/docs/start.md) · [CLI and resource guards](en/docs/reference.md) · [Session contract](en/docs/api.md)
 - [Architecture](en/docs/architecture.md) · [Measurement methods](en/docs/measurements.md) · [Limitations](en/docs/limits.md) · [Versions and terms](en/docs/sources.md)
+
+## 简体中文
+
+- [项目卡](README.zh-CN.md) 先看同一段 59.54 秒成音的两种处理时间。
+- [完整技术手册](docs/TECHNICAL_DEEP_DIVE.md) 包含九章、复核方法和来源。
+- [Agent 接入](docs/agent.md) 说明结构化数据、代码位置和验收顺序。
+- [快速上手](docs/start.md) · [规划与参数](docs/reference.md) · [会话与数据](docs/api.md)
+- [架构](docs/architecture.md) · [实测依据](docs/measurements.md) · [限制与排错](docs/limits.md) · [来源与许可](docs/sources.md)
 
 ## Data and verification
 

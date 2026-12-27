@@ -2,7 +2,7 @@
 
 [GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [Install locally](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md) · [Studio · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.en.md) · [Agent index](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt) · [Noncommercial terms](LICENSE)
 
-**Built with Fish Audio**　·　[简体中文](README.md)　·　[Guide](en/docs/index.md)　·　[Agent integration](en/docs/agent.md)
+**Built with Fish Audio**　·　[简体中文](README.zh-CN.md)　·　[Guide](en/docs/index.md)　·　[Agent integration](en/docs/agent.md)
 
 > **v0.1 · Public preview.** Please use [GitHub Issues](https://github.com/chenhaoni/Drama3-Hybrid/issues) for bugs, suggestions and hardware reports. We especially welcome fresh installs, physical 8, 12 or 16 GB GPUs and PCs with 32 GB of RAM. Include your GPU, driver and steps to reproduce. Redact usernames, local paths and credentials. Keep private recordings out of reports.
 
@@ -29,7 +29,7 @@ With a 24 GiB allocation budget on one RTX 5090, the engine delivered **7.40×**
 
 The engine keeps frequently used experts in VRAM and places others in pinned RAM or reads them on demand. It reuses shared voice prompt states and samples every new line. Encoding references separately reduces resident codec storage from 4.58 to 0.73 GiB during generation.
 
-[Explore the data](en/index.html) · [Try the planner](en/plan.html) · [Architecture](en/docs/architecture.md) · [Verify the measurements](en/docs/measurements.md)
+[Explore the data](index.html) · [Try the planner](en/plan.html) · [Architecture](en/docs/architecture.md) · [Verify the measurements](en/docs/measurements.md)
 
 ## Try a configured engine
 

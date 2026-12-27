@@ -8,16 +8,16 @@
 <meta name="theme-color" content="#f6f7f3">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
-<link rel="alternate" hreflang="zh-CN" href="../index.html">
+<link rel="alternate" hreflang="zh-CN" href="../zh/index.html">
 <link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/home.css">
 <script defer src="../assets/base.js"></script><script defer src="../assets/measurements.js"></script><script defer src="../assets/home.js"></script>
 </head>
 <body class="page-home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="frame bar">
-<a class="brand" href="index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>Hybrid inference</em></a>
-<nav aria-label="Main pages"><a aria-current="page" href="index.html">Home</a><a href="#results">Benchmarks</a><a href="plan.html">Planner</a><a href="docs/index.html">Guide</a></nav>
-<a class="lang" data-language aria-label="切换至简体中文" hreflang="zh-CN" href="../index.html">中文</a>
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>Hybrid inference</em></a>
+<nav aria-label="Main pages"><a aria-current="page" href="../index.html">Home</a><a href="#results">Benchmarks</a><a href="plan.html">Planner</a><a href="docs/index.html">Guide</a></nav>
+<a class="lang" data-language aria-label="切换至简体中文" hreflang="zh-CN" href="../zh/index.html">中文</a>
 </div></header>
 <main id="main">
 <section class="hero frame" aria-label="Hybrid inference for Drama 3">
@@ -26,7 +26,7 @@
   <h1>59.54 seconds<br>of speech in<br><span>36.01 seconds.</span></h1>
   <p>Three voices. Eighteen lines. By sharing the model between VRAM and system memory, the hybrid engine delivered the same audio in 36.01 seconds, down from 266.37. That’s <strong>7.40× the batch throughput</strong>.</p>
   <div class="release-note"><span class="stage">v0.1 · Public preview</span> <a class="feedback" href="https://github.com/chenhaoni/Drama3-Hybrid/issues" target="_blank" rel="noopener noreferrer">Share feedback on GitHub ↗</a></div>
-  <div class="actions"><a href="#results" class="btn">Compare tiers<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid" target="_blank" rel="noopener noreferrer" class="inline-link">GitHub · Get the code<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
+  <div class="actions"><a href="#results" class="btn">Compare tiers<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid" class="inline-link">GitHub · Get the code<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
   <p class="fine">RTX 5090 · 24 GiB cap · Mean of two warm batches. Startup excluded.<br>Local Studio, REST and MCP tools included. <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md">Install</a></p>
 </div>
 <figure class="desk" aria-labelledby="sample-head">
@@ -66,8 +66,6 @@
  </div>
  <div class="rnote" id="caution" role="note"></div>
  <details class="fold"><summary>How much did the rounds vary?</summary><div id="rounds" class="table-scroll"></div><p>Timing excludes initial load, role preparation and export. Pooled RTF divides total time by total audio duration. Below 1 means the batch finished faster than playback.</p></details>
- <details class="fold"><summary>What about using the entire 32 GB on a 5090?</summary>
- <p>There is no full-budget 32 GiB run. The 36.01 s result uses a 24 GiB cap. Runtime does not scale directly with VRAM, and both commit headroom and the driver budget still matter.</p></details>
  <div class="more"><a href="docs/measurements.html" class="inline-link">See the baseline, default chunks and sampling gaps<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a href="../data/summary.csv" download>Download results ↓ CSV</a></div>
 </div></section>
 <section class="explain frame">

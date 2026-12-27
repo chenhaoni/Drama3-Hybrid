@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drama 3 混合推理引擎 · Drama 3</title>
+<meta name="description" content="查看 Drama 3 混合推理的四档实测、逐句耗时与选档方法。">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="alternate" hreflang="en" href="../index.html">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/home.css">
+<script defer src="../assets/base.js"></script><script defer src="../assets/measurements.js"></script><script defer src="../assets/home.js"></script>
+</head>
+<body class="page-home">
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
+<nav aria-label="主要页面"><a aria-current="page" href="index.html">首页</a><a href="#results">四档实测</a><a href="../plan.html">配置助手</a><a href="../docs/index.html">技术手册</a></nav>
+<a class="lang" data-language aria-label="Read in English" hreflang="en" href="../index.html">EN</a>
+</div></header>
+<main id="main">
+<section class="hero frame" aria-label="Drama 3 混合推理引擎">
+<div class="intro">
+  <div class="signature"><span><i></i>Windows · CUDA</span><b>Built with Fish Audio</b></div>
+  <h1>近一分钟配音，<br><span>36.01 秒</span>生成。</h1>
+  <p>3 个角色，18 句台词。Drama 3 混合推理引擎让显卡和内存分担模型。生成同样的 59.54 秒音频，用时从 266.37 秒降到 36.01 秒，整批吞吐量达到原来的 <strong>7.40 倍</strong>。</p>
+  <div class="release-note"><span class="stage">v0.1 · 公开预览版</span> <a class="feedback" href="https://github.com/chenhaoni/Drama3-Hybrid/issues" target="_blank" rel="noopener noreferrer">反馈问题或分享实测 ↗</a></div>
+  <div class="actions"><a href="#results" class="btn">看四档实测<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid" class="inline-link">GitHub · 获取源码<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
+  <p class="fine">RTX 5090 · 24 GiB 限额 · 模型和角色就绪后计时，取两轮均值。<br>仓库含本地配音工作台、REST 和 MCP 工具。 <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/install.md">安装指南</a></p>
+</div>
+<figure class="desk" aria-labelledby="sample-head">
+  <div class="deskline">
+    <strong id="sample-head"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M2 9v4M6 4v14M10 1v20M14 6v10M18 9v4"/></svg>逐句看用时</strong>
+    <div class="takearrows"><button type="button" id="prev" aria-label="上一句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg></button><span id="counter" class="mono">01 / 18</span><button type="button" id="next" aria-label="下一句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></div>
+  </div>
+  <div class="scope" aria-live="polite">
+    <div class="scopehead"><span class="mono" id="lineID">S4A</span><span id="voice"></span><span id="length" class="num"></span></div>
+    <svg id="wave" viewBox="0 0 480 133" preserveAspectRatio="none" role="img" aria-label="归一化音量包络，静态示意"></svg>
+    <div class="ticks mono" aria-hidden="true" id="ticks"></div>
+  </div>
+  <div class="linecost">
+    <div><small>原版批量</small><strong class="num" id="was">9.17 s</strong></div>
+    <span class="to"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span>
+    <div><small>混合引擎</small><strong class="num" id="now">1.42 s</strong></div>
+    <div class="multiplier mono" id="lineGain"></div>
+  </div>
+  <label class="sr" for="seek">选择句子，1 至 18</label><input id="seek" type="range" min="1" max="18" value="1" step="1">
+  <figcaption>拖动选句 · 音量轮廓来自实测，图中为该句两轮平均处理时间。</figcaption>
+</figure>
+</section>
+<noscript><div class="frame notice">交互图需启用 JavaScript。请查看<a href="../docs/measurements.html">完整实测表</a>。</div></noscript>
+<section class="results" id="results"><div class="frame">
+ <div class="reshead"><div><div class="eyebrow">01 / BENCHMARKS</div><h2>显存预算不同，要等多久？</h2></div>
+  <div class="switch" id="tiers" role="group" aria-label="显存档位"><button type="button" data-tier="24" aria-pressed="true">24 GiB</button><button type="button" data-tier="16" aria-pressed="false">16 GiB</button><button type="button" data-tier="12" aria-pressed="false">12 GiB</button><button type="button" data-tier="8" aria-pressed="false">8 GiB</button></div>
+ </div>
+ <p class="method">四档都在同一台 RTX 5090（475 W）、127.11 GiB 内存的电脑上限制容量测得。实体小显卡和 32 GB 内存电脑仍待验证。</p>
+ <div class="board">
+   <div class="compare">
+    <div class="compareHead"><h3>18 句处理时间</h3>
+      <label class="sr" for="mode">比较口径</label><select id="mode"></select>
+    </div>
+    <div id="chart" aria-live="polite"></div><p id="chartNote"></p>
+   </div>
+   <div id="profile" aria-live="polite"></div>
+ </div>
+ <div class="rnote" id="caution" role="note"></div>
+ <details class="fold"><summary>两轮分别等了多久？</summary><div id="rounds" class="table-scroll"></div><p>计时排除首次加载、角色准备和文件导出。合并 RTF 等于两轮总等待除以两轮音频总时长，低于 1 表示整批用时短于音频时长。</p></details>
+ <div class="more"><a href="../docs/measurements.html" class="inline-link">查看基线、默认分块与采样缺口<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a href="../data/summary.csv" download>下载实测表 ↓ CSV</a></div>
+</div></section>
+<section class="explain frame">
+ <div><div class="eyebrow">02 / ENGINE</div><h2>模型很大，为什么能装下？</h2><p>Drama 3 有 10,240 个路由专家。一次计算只会选中其中一部分。引擎把最常遇到的专家留在显卡上，其余按需调入。</p>
+ <a href="../docs/architecture.html" class="inline-link">看内存布局与解码路径<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
+ <div class="benefits">
+ <div class="benefit"><span>01</span><div><h3>让常用权重少搬几次</h3><p>显存放高频专家。内存充足时将其余专家锁定在内存中，内存紧张时再从文件按需读取。</p></div></div>
+ <div class="benefit"><span>02</span><div><h3>同一角色，只准备一次共同部分</h3><p>复用角色共同提示的中间状态。每句新台词依然按自己的种子重新生成。</p></div></div>
+ <div class="benefit"><span>03</span><div><h3>分开录入与解码</h3><p>参考音先编码，生成时只保留解码所需部分。该阶段 Codec 驻留量从 4.58 降至 0.73 GiB。</p></div></div>
+ </div>
+</section>
+<section class="frame closing">
+ <div><h2>先看你的电脑适合哪一档。</h2><p>只填三个可用容量。浏览器内计算，不读取设备信息。</p></div><a href="../plan.html" class="btn">打开配置助手<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+</section>
+</main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>独立研究项目 · 与 Fish Audio 无官方隶属关系</p></div>
+<nav aria-label="数据与来源">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../LICENSE">非商业许可</a>
+<a href="../data/summary.csv" download>下载 CSV</a>
+<a href="../data/benchmarks.json" download>数据 JSON</a>
+<a href="../llms.txt">llms.txt</a>
+<a href="../docs/sources.html">来源与许可</a>
+</nav></div></footer>
+</body></html>
