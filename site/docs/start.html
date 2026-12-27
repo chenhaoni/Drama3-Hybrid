@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从两句台词到 WAV · Drama 3</title>
+<meta name="description" content="从两句台词到 WAV · 混合推理引擎技术手册">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="alternate" hreflang="en" href="../en/docs/start.html">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/docs.css">
+<script defer src="../assets/base.js"></script><script defer src="../assets/find-zh.js"></script><script defer src="../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
+<nav aria-label="主要页面"><a href="../index.html">首页</a><a href="../index.html#results">四档实测</a><a href="../plan.html">配置助手</a><a aria-current="page" href="index.html">技术手册</a></nav>
+<a class="lang" data-language aria-label="Read in English" hreflang="en" href="../en/docs/start.html">EN</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">技术手册</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="搜索整本手册" placeholder="搜索文档" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>全部章节</summary><nav aria-label="章节"><a href="index.html"><span class="mono">01</span>从这里开始</a><a href="start.html" aria-current="page"><span class="mono">02</span>快速上手</a><a href="architecture.html"><span class="mono">03</span>推理架构</a><a href="reference.html"><span class="mono">04</span>命令与规划</a><a href="api.html"><span class="mono">05</span>会话与数据</a><a href="measurements.html"><span class="mono">06</span>性能与复核</a><a href="limits.html"><span class="mono">07</span>质量与排错</a><a href="agent.html"><span class="mono">08</span>Agent 接入</a><a href="sources.html"><span class="mono">09</span>来源与许可</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>下载完整 Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">技术手册</a><span>/</span>快速上手</div>
+ <article><h1>从两句台词到 WAV</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="start.md" download>本页 Markdown ↓</a></div>
+ <p class="release-links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/install.md">本地安装</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.md">工作台 · REST · MCP</a></p><img src="../assets/studio-zh.png" alt="工作台预览，硬件数值、台词与路径均为示例"><p><em>工作台预览，硬件数值、台词与路径均为示例</em></p>
+ <p>本页针对已经配置好的 Windows 引擎。第一次建议先用无参考的两句短文本，确认能得到完整结尾，再录入角色。本页中的网页链接只提供输入模板和辅助脚本。</p>
+<h2 id="topic-1">1　确认工作目录</h2>
+<p>在引擎根目录打开 PowerShell。以下命令只检查文件和规划参数，不启动 CUDA。</p>
+<pre><code class="language-powershell">Test-Path .\run.ps1
+Test-Path .\.venv\Scripts\python.exe
+Test-Path .\.local\baseline.json
+Test-Path .\.local\ref\SHA256SUMS
+Test-Path .\results\pilot-hot.json
+.\run.ps1 study.engine_v2 plan --free-vram 12 --available-ram 24 --commit-headroom 26
+</code></pre>
+<p>前五项都应为 <code>True</code>。若缺文件，请核对本机安装。规划成功只说明资源数字可行，无法证明模型文件完整。</p>
+<p>这三个整数依次代表<strong>空闲显存、可用物理内存、整机提交余量</strong>，单位为 GiB。Windows 任务管理器把已提交内存显示为“已用 / 上限”。例如 38 / 64 的余量约为 26。输入示例预计选中 12 GiB、A、776 个显存专家槽和 1,792 行锁页。若你实际资源不同，先用<a href="../plan.html">配置助手</a>换成自己的数字。</p>
+<h2 id="topic-2">2　复用或准备缓存</h2>
+<p>已有校验通过的 <code>runs/cache</code> 可以复用。首次建立或手工核对完整专家库与 W8 缓存时运行以下命令。读取和写入这些大文件需要时间。</p>
+<pre><code class="language-powershell">.\run.ps1 study.engine_v2 prepare runs/cache
+</code></pre>
+<p>FP8 库约占 30.04 GiB，W8 目录约 2.23 GiB，另需检查点和运行空间。首次创建前至少留出相应容量与额外 8 GiB 余量。命令会校验缓存，发现错误时请保留旧目录，在 <code>runs/</code> 下用全新路径重建，并同步更改后续 <code>--cache</code> 参数。</p>
+<h2 id="topic-3">3　准备请求</h2>
+<p>将 <a href="../examples/requests.json">requests.json</a> 下载到引擎根目录，或用编辑器保存以下 UTF-8 无 BOM 文件。每项必须有非空文本和整数种子，保留顺序。</p>
+<pre><code class="language-json">{
+  &quot;requests&quot;: [
+    {&quot;text&quot;: &quot;雨停了。你看，整座城都亮了起来。&quot;, &quot;seed&quot;: 1214},
+    {&quot;text&quot;: &quot;The last train is still at the platform.&quot;, &quot;seed&quot;: 1215}
+  ]
+}
+</code></pre>
+<p>本例没有指定角色。相同种子不保证更换分块、参考音或运行版本后仍会生成相同的声音。</p>
+<h2 id="topic-4">4　生成并核对</h2>
+<p>下方命令会占用本机 GPU。确认已选择合适配置且没有其他会话在使用引擎，再在同一 PowerShell 窗口执行。这里把计划固定在上面的示例值，资源不符时应使用配置助手产生的参数。</p>
+<pre><code class="language-powershell">$out = &quot;runs/demo-&quot; + [guid]::NewGuid().ToString(&quot;N&quot;)
+.\run.ps1 study.engine_v2 batch .\requests.json $out --cache runs/cache --target 12 --mode A --warm-slots 1792
+if ($LASTEXITCODE -ne 0) { throw &quot;Batch did not finish&quot; }
+$report = Get-Content -LiteralPath &quot;$out/report.json&quot; -Raw -Encoding utf8 | ConvertFrom-Json
+$report.outputs | Select-Object name, finish, frames, sample_rate, request_ms
+</code></pre>
+<p>预期两项，依次为 <code>request_0000</code> 和 <code>request_0001</code>。检查每项 <code>finish</code> 是否为 <code>eos</code>。若为 <code>length</code>，先试听或拆短句子再生成。单条最多 192 帧，按每帧 2,048 个采样点折合约 8.92 秒。</p>
+<p>输出目录必须位于引擎 <code>runs/</code> 下，父目录已存在，本轮目录尚未创建。失败后使用新目录重试，保留首次报错和文件。</p>
+<h2 id="topic-5">5　导出第一句</h2>
+<p>批量命令输出 <code>.npy</code> 数组。下载 <a href="../examples/export_wav.py">export_wav.py</a> 到引擎根目录，在相同窗口运行。它只处理现有数组，不播放声音，也不调用模型。</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe -E -s -B -X utf8 .\export_wav.py $out 0 &quot;$out/line-01.wav&quot;
+</code></pre>
+<p>脚本检查完成状态、采样率、帧数和有限值，用独占新建方式写入 44.1 kHz 单声道 float32 WAV，然后回读并逐位核对。索引从 0 开始。它会拒绝已存在的目标文件和触及长度上限的片段。</p>
+<h2 id="topic-6">6　让同一角色说多句</h2>
+<p>只使用已获授权的音频。准备单声道 44,100 Hz、至少 2,048 个采样点的 WAV，命名为 <code>role.wav</code>。另存 <a href="../examples/with-reference.json">with-reference.json</a> 至引擎根目录，务必将 <code>transcript</code> 改成录音中逐字说出的原文。</p>
+<pre><code class="language-powershell">.\run.ps1 study.engine_v2 encode .\role.wav runs/my_role
+if ($LASTEXITCODE -ne 0) { throw &quot;Reference import failed&quot; }
+$next = &quot;runs/role-&quot; + [guid]::NewGuid().ToString(&quot;N&quot;)
+.\run.ps1 study.engine_v2 batch .\with-reference.json $next --cache runs/cache --target 12 --mode A --warm-slots 1792
+</code></pre>
+<p>编码使用同一块 GPU 的独立短进程。<code>runs/my_role</code> 必须是全新目录，已经编码且校验有效时可跳过第一步。角色目录相对于 JSON 所在路径解析。<code>report.json</code> 的 <code>outputs[].kind</code> 表示完整提示、建立或命中前缀。是否复用由实际提示决定。</p>
+<p><a href="api.html">继续查看会话接口</a> · <a href="limits.html">遇到错误</a></p></article>
+ <nav class="step" aria-label="前后章节"><a href="index.html"><small>上一篇</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>从这里开始</strong></a><a href="architecture.html"><small>下一篇</small><strong>推理架构<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>本文目录</div><nav aria-label="本文目录"><a href="#topic-1">1 确认工作目录</a><a href="#topic-2">2 复用或准备缓存</a><a href="#topic-3">3 准备请求</a><a href="#topic-4">4 生成并核对</a><a href="#topic-5">5 导出第一句</a><a href="#topic-6">6 让同一角色说多句</a></nav><a href="#main" class="backtop">回到顶部 ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>独立研究项目 · 与 Fish Audio 无官方隶属关系</p></div>
+<nav aria-label="数据与来源">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../LICENSE">非商业许可</a>
+<a href="../data/summary.csv" download>下载 CSV</a>
+<a href="../data/benchmarks.json" download>数据 JSON</a>
+<a href="../llms.txt">llms.txt</a>
+<a href="sources.html">来源与许可</a>
+</nav></div></footer>
+</body></html>

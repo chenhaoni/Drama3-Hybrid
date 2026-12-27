@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会话与数据契约 · Drama 3</title>
+<meta name="description" content="会话与数据契约 · 混合推理引擎技术手册">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="alternate" hreflang="en" href="../en/docs/api.html">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/docs.css">
+<script defer src="../assets/base.js"></script><script defer src="../assets/find-zh.js"></script><script defer src="../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
+<nav aria-label="主要页面"><a href="../index.html">首页</a><a href="../index.html#results">四档实测</a><a href="../plan.html">配置助手</a><a aria-current="page" href="index.html">技术手册</a></nav>
+<a class="lang" data-language aria-label="Read in English" hreflang="en" href="../en/docs/api.html">EN</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">技术手册</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="搜索整本手册" placeholder="搜索文档" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>全部章节</summary><nav aria-label="章节"><a href="index.html"><span class="mono">01</span>从这里开始</a><a href="start.html"><span class="mono">02</span>快速上手</a><a href="architecture.html"><span class="mono">03</span>推理架构</a><a href="reference.html"><span class="mono">04</span>命令与规划</a><a href="api.html" aria-current="page"><span class="mono">05</span>会话与数据</a><a href="measurements.html"><span class="mono">06</span>性能与复核</a><a href="limits.html"><span class="mono">07</span>质量与排错</a><a href="agent.html"><span class="mono">08</span>Agent 接入</a><a href="sources.html"><span class="mono">09</span>来源与许可</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>下载完整 Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">技术手册</a><span>/</span>会话与数据</div>
+ <article><h1>会话与数据契约</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="api.md" download>本页 Markdown ↓</a></div>
+ <p><strong>一个专用进程、一个活动会话、同一线程和同一 CUDA 流。</strong> 会话会临时替换上游进程内调度函数，图和缓冲区由当前会话拥有。上层并发请求应放入队列，在同一工作线程内串行消费。禁止跨线程复用活动对象。</p>
+<h2 id="topic-1">请求格式</h2>
+<p><a href="../examples/requests.json">无参考示例</a> 与<a href="../examples/with-reference.json">带角色示例</a> 对应同一个批量命令。文件用 UTF-8 无 BOM 保存，顶层为对象。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">字段</th>
+<th scope="col">类型</th>
+<th scope="col">约定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requests</code></td>
+<td>非空数组</td>
+<td>保留请求顺序</td>
+</tr>
+<tr>
+<td><code>requests[].text</code></td>
+<td>字符串</td>
+<td>至少一个非空白字符</td>
+</tr>
+<tr>
+<td><code>requests[].seed</code></td>
+<td>整数</td>
+<td>每句单独设定，示例使用小的正整数</td>
+</tr>
+<tr>
+<td><code>requests[].role</code></td>
+<td>可选字符串</td>
+<td>必须对应一个已提供的角色。无参考时省略</td>
+</tr>
+<tr>
+<td><code>references</code></td>
+<td>可选映射</td>
+<td>角色名到参考目录和原文</td>
+</tr>
+<tr>
+<td><code>references.A.directory</code></td>
+<td>字符串</td>
+<td>相对于本请求 JSON 的路径</td>
+</tr>
+<tr>
+<td><code>references.A.transcript</code></td>
+<td>非空字符串</td>
+<td>与实际录音逐字一致，由使用者核对</td>
+</tr>
+</tbody>
+</table>
+<p>参考导入产生 <code>codes.npy</code>，类型 <code>int64</code>，形状 <code>[10, F]</code>。编码值范围为 0 至 4,095。<code>reference.json</code> 记录设备、版本、采样与摘要。加载时校验同卡身份、Codec 与码文件。CPU 参考编码、未经校验的数组元组均不属于会话输入。</p>
+<p>图容量 512 行，保留 192 行用于生成，因此提示必须在 1 至 320 行之间。提示包括参考音和其他条件，行数不能从中文字数直接推算。采样固定为 <code>temperature=0.7</code>、<code>top_p=0.7</code>、<code>top_k=30</code>、<code>prefill_chunk_size=32</code>。</p>
+<h2 id="topic-2">最小 Python 工作进程</h2>
+<p>将 <a href="../examples/session_demo.py">session_demo.py</a> 放在已配置的引擎根目录，按实际可用资源选择计划，在新的独立进程中运行。该示例使用 GPU，只打印结果，不导出文件。无参考角色时两句走 <code>stock</code>。</p>
+<pre><code class="language-python">from pathlib import Path
+import numpy as np
+from study.engine_v2.meter import Meter
+from study.engine_v2.session import Session, choose
+
+cases = [
+    {&quot;text&quot;: &quot;雨声小了。&quot;, &quot;seed&quot;: 1214},
+    {&quot;text&quot;: &quot;下一班车还有两分钟。&quot;, &quot;seed&quot;: 1215},
+]
+with Meter() as meter:
+    selected = choose(meter, target=12, mode=&quot;A&quot;, warm_slots=1536)
+    with Session(selected, Path(&quot;runs/cache&quot;), meter=meter) as engine:
+        engine.plan_prefixes(cases)
+        for i, case in enumerate(cases):
+            row, codes, pcm = engine.generate(case, label=f&quot;line_{i:04d}&quot;)
+            if row[&quot;finish&quot;] != &quot;eos&quot;:
+                raise RuntimeError(f&quot;Review line {i}&quot;)
+            assert codes.dtype == np.int64 and codes.shape[1] == 11
+            assert pcm.dtype == np.float32 and pcm.shape == (len(codes) * 2048,)
+            assert np.isfinite(pcm).all()
+            print(i, len(codes), len(pcm) / 44100, row[&quot;request_ms&quot;])
+</code></pre>
+<p><code>generate</code> 返回逐句记录、整数码和波形。批量入口另外把 <code>name</code>、<code>frames</code> 和 <code>sample_rate</code> 添加到 JSON。<code>Session.waveform(frames)</code> 接受 1 至 192 行的 CPU int64 码，返回 PCM 与解码毫秒数，可用于固定码的回归检查。</p>
+<h2 id="topic-3">参考与快照</h2>
+<p>先运行 <code>encode</code> 并等子进程退出，再调用 <code>load_reference(directory, transcript)</code>。构造 <code>Session</code> 时传入 <code>refs={"A": ref}</code>，在请求中写 <code>"role": "A"</code>。如果输入来自既有引擎生成记录，<code>generated_references(run, roles)</code> 还会核对版本、提示和自然停止记录。</p>
+<p>在生成前对整批调用 <code>plan_prefixes(cases)</code>。返回每个角色可复用的实际行数。<code>generate(..., kind="auto")</code> 按边界和会话内状态选择下列路径。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">kind</th>
+<th scope="col">条件</th>
+<th scope="col">行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stock</code></td>
+<td>没有可用边界，或显式要求</td>
+<td>用完整提示生成</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td>正边界、角色尚无快照</td>
+<td>生成并记录共同前缀</td>
+</tr>
+<tr>
+<td><code>hit</code></td>
+<td>角色已有匹配快照</td>
+<td>原位恢复后生成剩余内容</td>
+</tr>
+</tbody>
+</table>
+<p><code>save_snapshot(role, path)</code> 仅写新 <code>.safetensors</code> 文件，返回外部记录。将记录单独保存在可信位置。新会话先按同样条件规划，再以 <code>load_snapshot(case, path, record)</code> 恢复。文件名、字节数、摘要、前缀或设备身份不符时拒绝载入。角色名相同不足以判定可用。</p>
+<h2 id="topic-4">输出检查</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">文件</th>
+<th scope="col">检查要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>request_0000_codes.npy</code></td>
+<td><code>int64 [F, 11]</code>，首列为语义，后十列为声学码</td>
+</tr>
+<tr>
+<td><code>request_0000_pcm.npy</code></td>
+<td>单声道 <code>float32 [2048 × F]</code>，44,100 Hz，全部有限</td>
+</tr>
+<tr>
+<td><code>report.json</code></td>
+<td><code>session</code>、<code>outputs</code> 与 <code>meter</code>，每句核对 <code>finish</code> 和 <code>frames</code></td>
+</tr>
+<tr>
+<td><code>meter.json</code></td>
+<td>设备信息、采样列、阶段标记与周期记录</td>
+</tr>
+</tbody>
+</table>
+<p>字节级比较先检查 dtype、形状和顺序，再比 <code>codes.tobytes()</code> 与 <code>pcm.view(np.uint32)</code>。用声学码的 <code>[10, F]</code> 参考格式替代生成结果的 <code>[F, 11]</code> 会丢掉首列信息。普通浮点近似比较无法证明位模式相同。</p>
+<p><code>request_ms</code> 覆盖构造提示、自回归、清理和解码。<code>prompt_ms</code>、<code>ar_ms</code>、<code>trim_ms</code> 和 <code>wave_ms</code> 为其分项。<code>finish="eos"</code> 表明正常停止，<code>"length"</code> 表明触顶。正常停止仍需人工核对内容。进程异常时保留已生成文件和日志，以完整报告和退出状态共同判断是否成功。</p></article>
+ <nav class="step" aria-label="前后章节"><a href="reference.html"><small>上一篇</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>命令与规划</strong></a><a href="measurements.html"><small>下一篇</small><strong>性能与复核<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>本文目录</div><nav aria-label="本文目录"><a href="#topic-1">请求格式</a><a href="#topic-2">最小 Python 工作进程</a><a href="#topic-3">参考与快照</a><a href="#topic-4">输出检查</a></nav><a href="#main" class="backtop">回到顶部 ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>独立研究项目 · 与 Fish Audio 无官方隶属关系</p></div>
+<nav aria-label="数据与来源">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../LICENSE">非商业许可</a>
+<a href="../data/summary.csv" download>下载 CSV</a>
+<a href="../data/benchmarks.json" download>数据 JSON</a>
+<a href="../llms.txt">llms.txt</a>
+<a href="sources.html">来源与许可</a>
+</nav></div></footer>
+</body></html>

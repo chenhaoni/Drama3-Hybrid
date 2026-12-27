@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用当前可用容量选档 · Drama 3</title>
+<meta name="description" content="输入三个内存余量，在本地选择 Drama 3 运行配置。">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="alternate" hreflang="en" href="en/plan.html">
+<link rel="stylesheet" href="assets/base.css"><link rel="stylesheet" href="assets/planner.css">
+<script defer src="assets/base.js"></script><script defer src="assets/plan-core.js"></script><script defer src="assets/planner.js"></script>
+</head>
+<body class="page-plan">
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
+<nav aria-label="主要页面"><a href="index.html">首页</a><a href="index.html#results">四档实测</a><a aria-current="page" href="plan.html">配置助手</a><a href="docs/index.html">技术手册</a></nav>
+<a class="lang" data-language aria-label="Read in English" hreflang="en" href="en/plan.html">EN</a>
+</div></header>
+<main id="main">
+<div class="frame planframe">
+<header class="planhead"><div class="eyebrow">Offline planner</div>
+<h1>用当前可用容量选档</h1>
+<p>初始数字是示例。填入启动前的空闲容量，按完整 GiB 向下取整。计算只在浏览器内进行，不读取电脑状态，也不会启动模型。</p>
+</header>
+<div class="plansplit">
+<form id="inputs" class="planpanel" novalidate>
+ <h2>当前可用资源</h2>
+ <div class="demos"><strong>载入示例</strong><div class="switch" id="presets" role="group" aria-label="资源示例"><button type="button" data-preset="24" aria-pressed="false">24 GiB</button><button type="button" data-preset="16" aria-pressed="false">16 GiB</button><button type="button" data-preset="12" aria-pressed="true">12 GiB</button><button type="button" data-preset="8" aria-pressed="false">8 GiB</button></div></div>
+ <div class="fields">
+ <div><label for="vram">空闲显存</label><div class="field"><input id="vram" type="number" step="1" min="0" max="1048576" required inputmode="numeric" value="12" aria-describedby="vram-help"><span>GiB</span></div><p id="vram-help">例如专用显存容量减去已用量，不计共享内存。</p></div>
+ <div><label for="ram">可用内存</label><div class="field"><input id="ram" type="number" step="1" min="0" max="1048576" required inputmode="numeric" value="24" aria-describedby="ram-help"><span>GiB</span></div><p id="ram-help">任务管理器 → 性能 → 内存 → 可用。</p></div>
+ <div><label for="commit">整机提交余量</label><div class="field"><input id="commit" type="number" step="1" min="0" max="1048576" required inputmode="numeric" value="26" aria-describedby="commit-help"><span>GiB</span></div><p id="commit-help">“已提交”右值减左值。例如 38 / 64，填 26。</p></div>
+ </div>
+ <details id="more"><summary>高级选项与手动复现</summary>
+  <div class="advanced">
+   <label>目标档<select id="target"><option value="">自动</option><option value="24">24 GiB</option><option value="16">16 GiB</option><option value="12">12 GiB</option><option value="8">8 GiB · W8</option></select></label>
+   <label>存储模式<select id="storage"><option value="auto">自动</option><option value="full">full · 全锁页</option><option value="A">A · 系统缓存</option><option value="B2">B2 · 无缓冲读</option></select></label>
+   <label>GPU 专家槽<input id="gpu" type="number" step="1" inputmode="numeric" min="0" max="10240" placeholder="自动"></label>
+   <label>锁页行<input id="warm" type="number" step="1" inputmode="numeric" min="0" max="10240" placeholder="自动"></label>
+   <label id="budgetRow" hidden>锁页与 LRU 预算 (GiB)<input id="cache" type="number" step="1" inputmode="numeric" min="1" value="8"></label>
+  </div>
+  <p>手动覆盖只用于已有标定或探索。B2 预算不含额外的 64 行搬运窗。</p>
+ </details>
+ <div class="reset"><button type="reset">恢复默认示例</button></div>
+</form>
+<div class="planpanel output">
+  <h2>规划结果</h2>
+  <div role="status" aria-live="polite" id="report"></div>
+  <div id="cmds">
+   <h3>在引擎根目录复核</h3>
+   <pre><code id="command"></code></pre>
+   <p>这条命令只计算资源门槛。实际运行时引擎还会检查显卡驱动预算、剩余内存和整机提交余量。</p>
+   <details><summary>使用这组参数生成两句台词</summary>
+    <p>仅适用于已配置的 Windows 引擎。将<a href="examples/requests.json" download>requests.json</a> 存到引擎根目录，确认缓存已就绪。下列 PowerShell 命令将实际使用 GPU。</p>
+    <pre><code id="batch"></code></pre>
+    <p>输出为数组和 JSON，如何导出 WAV 见<a href="docs/start.html">上手指南</a>。</p>
+   </details>
+  </div>
+ </div>
+</div>
+<section class="faq">
+<h2>三个容易混淆的地方</h2>
+<details><summary>为什么选择的锁页行和战报不同？</summary><p>自动规划先尝试资源允许的最高档与全锁页模式。低内存 FP8 默认先尝试 1,792 行，再试 1,536 行。战报为固定变量，12 GiB 的 A 配置明确指定了 1,536 行。</p></details>
+<details><summary>有 32 GB 显存，为什么只推荐 24 GiB？</summary><p>24 GiB 是当前最高预设。档位控制专家行数、精度与资源检查，不能代替显存硬限。自定义专家行数的速度需要另测。</p></details>
+<details><summary>配置通过就一定能跑吗？</summary><p>不能。启动时还有驱动预算、文件缓存、并发程序和碎片等影响。在不同硬件上，请先用短句验收并核对实际峰值。</p></details>
+<a class="inline-link" href="docs/reference.html">所有参数与内存门槛公式<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+</section>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>独立研究项目 · 与 Fish Audio 无官方隶属关系</p></div>
+<nav aria-label="数据与来源">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="LICENSE">非商业许可</a>
+<a href="data/summary.csv" download>下载 CSV</a>
+<a href="data/benchmarks.json" download>数据 JSON</a>
+<a href="llms.txt">llms.txt</a>
+<a href="docs/sources.html">来源与许可</a>
+</nav></div></footer>
+</body></html>

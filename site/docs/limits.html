@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>质量边界与排错 · Drama 3</title>
+<meta name="description" content="质量边界与排错 · 混合推理引擎技术手册">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="alternate" hreflang="en" href="../en/docs/limits.html">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/docs.css">
+<script defer src="../assets/base.js"></script><script defer src="../assets/find-zh.js"></script><script defer src="../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
+<nav aria-label="主要页面"><a href="../index.html">首页</a><a href="../index.html#results">四档实测</a><a href="../plan.html">配置助手</a><a aria-current="page" href="index.html">技术手册</a></nav>
+<a class="lang" data-language aria-label="Read in English" hreflang="en" href="../en/docs/limits.html">EN</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">技术手册</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="搜索整本手册" placeholder="搜索文档" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>全部章节</summary><nav aria-label="章节"><a href="index.html"><span class="mono">01</span>从这里开始</a><a href="start.html"><span class="mono">02</span>快速上手</a><a href="architecture.html"><span class="mono">03</span>推理架构</a><a href="reference.html"><span class="mono">04</span>命令与规划</a><a href="api.html"><span class="mono">05</span>会话与数据</a><a href="measurements.html"><span class="mono">06</span>性能与复核</a><a href="limits.html" aria-current="page"><span class="mono">07</span>质量与排错</a><a href="agent.html"><span class="mono">08</span>Agent 接入</a><a href="sources.html"><span class="mono">09</span>来源与许可</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>下载完整 Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">技术手册</a><span>/</span>质量与排错</div>
+ <article><h1>质量边界与排错</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="limits.md" download>本页 Markdown ↓</a></div>
+ <p>最重要的区分是<strong>这次运行能否完成</strong>、<strong>输出是否相同</strong>以及<strong>人听起来是否合适</strong>。三项分别需要运行记录、原始码与波形比较、人工听评。</p>
+<h2 id="topic-1">8 GiB 档怎样判断质量</h2>
+<p>8 GiB 的 <code>lossy_w8g128_approved_blind</code> 明确表示有损。它在本次两轮主档的 36 个留出实例上与自身 W8 归档一致。相对于 FP8，输出时长从 59.54 秒变成 54.01 秒，不能据此认定音质等同。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">检查</th>
+<th scope="col">结果</th>
+<th scope="col">适用范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>客观双筛</td>
+<td>20 例 × 5 个种子，100 条正常结束，两套筛查均通过</td>
+<td>已定义的自动筛查</td>
+</tr>
+<tr>
+<td>人工盲听</td>
+<td>一人六对，W8 胜 3、平 2、负 1</td>
+<td>本次听者和样本</td>
+</tr>
+<tr>
+<td>独立控制句 S1C</td>
+<td>W8 有 2/5 种子触及 192 帧，FP8 为 0/5</td>
+<td>句尾近静音风险，未纳入上两项</td>
+</tr>
+<tr>
+<td>本轮回归</td>
+<td>种子 2200 下，8 GiB 建立 S1C 前缀时再次触顶</td>
+<td>控制步骤，未混入 18 句留出集</td>
+</tr>
+</tbody>
+</table>
+<h2 id="topic-2">100 条样本里看到了什么</h2>
+<p>计分集由 18 句主集、1 句编辑样本和 S2C 各取 5 个种子组成。W8 的 100 条都正常停止。V1 有 47 条配对距离提醒，另有 1 条停止方式变化，来自原精度触顶而 W8 正常停止的 S2C。提醒项需要复查，两套规则均无否决项。对 18 句主集各取 30 项特征的五种子中位距离，共计 540 项，均未超过各自参考分布的第 95 百分位。声学特征只能辅助筛查，听感需要单独评估。</p>
+<h2 id="topic-3">为什么仍要单列 S1C</h2>
+<p>这句话因为先观察到异常才被选作专项对照。两个触顶种子 2200 和 10103 的低能量尾段分别持续 <strong>6.46 秒</strong>和 <strong>6.11 秒</strong>。原精度同种子都正常结束。2/5 描述同一句话的五次对照，不能据此估算任意台词的失败率。</p>
+<p>尾段测量以 20 ms RMS 窗、10 ms 步长计算，活动阈值取 −65 dBFS 和最高窗电平减去 38 dB 二者的较高值。详见<a href="../data/quality.json">五组帧数、停止原因与尾段时长</a>。</p>
+<p>生产素材应逐句检查停顿、漏读、尾音和角色一致性。若触顶，保留原始输出，按自然语义切句后另跑。自动裁掉尾段可能掩盖截断。需要原精度时优先评估 12 GiB 以上 FP8 路径。</p>
+<h2 id="topic-4">实测过的弯路</h2>
+<p><strong>只增加显存常驻行。</strong> 早期固定短句从 0 到 2,141 行，冷专家逻辑载荷减少 51.34%，但仍需要冷专家的层调用只从 1,400 次降至 1,388 次。传输量与主机调度次数应分开测量。这个早期实验与 M2 的 18 句口径不同。</p>
+<p><strong>尽量多放一整层。</strong> 原版 24 GiB 分阶段 21 层、逐句 13 层以及 16 GiB 分阶段 11 层均在边界试验中越过本地显存目标。正式使用 20、12 和 10 层。16 GiB 逐句两层只留 24 MiB 本地余量。在另一台机器上先用短请求核对峰值。</p>
+<p><strong>只看分配器。</strong> 原版 8 GiB 取消主机限制、尝试 32 行分块时，本地峰达到约 8.29 GiB。降为 16 行后能跑完，但进程提交仍接近 55 GiB。分配器只管部分内存，段预算和进程提交也要观测。</p>
+<p><strong>把不同分块当成同一个任务。</strong> 24 GiB 默认 128 行用时 222.15 秒，快于 32 行的 266.37 秒，但输出只剩 51.18 秒且 18 句码全部改变。把不同输出直接相除会混入生成长度差异。</p>
+<p><strong>把无缓冲读当成固定性能下限。</strong> A 受系统文件缓存影响，B2 受设备缓存、读延迟和 LRU 命中率影响。12 GiB 下，B2 的应用请求读量低于 A，但完成同一批台词仍多花约 47.68 秒。两者只是这里实际测到的工作点。</p>
+<h2 id="topic-5">先按症状定位</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">现象</th>
+<th scope="col">首先检查</th>
+<th scope="col">可行处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Insufficient free VRAM</code> 或 <code>MemoryError</code></td>
+<td>空闲显存、可用物理内存、提交余量</td>
+<td>重新读取实时数字，去掉手动行数或选择更低档，确认 W8 是否可接受</td>
+</tr>
+<tr>
+<td>原版加载中断</td>
+<td>Job 事件、退出码、进程峰值</td>
+<td>事件 9 表示触及进程提交限制，不能直接归咎显存</td>
+</tr>
+<tr>
+<td><code>Invalid cold manifest</code></td>
+<td>原始权重和冷库是否被搬动、替换</td>
+<td>保留旧数据，使用新目录执行 <code>prepare</code></td>
+</tr>
+<tr>
+<td><code>Prompt exceeds graph capacity</code></td>
+<td>实际提示行，含参考音与文本</td>
+<td>缩短参考音或拆句，按新提示重新规划</td>
+</tr>
+<tr>
+<td><code>Wrong prefix state</code></td>
+<td>角色、边界及是否已建立快照</td>
+<td>回到新会话，先对整批调用 <code>plan_prefixes</code></td>
+</tr>
+<tr>
+<td><code>Use the owning stream</code></td>
+<td>线程、CUDA 流与会话生命周期</td>
+<td>单工作线程串行处理，保持原 CUDA 流</td>
+</tr>
+<tr>
+<td><code>Reference identity or digest</code></td>
+<td>同卡设备、Codec、参考原文与码文件</td>
+<td>核实来源，必要时用授权原音在同设备重新编码</td>
+</tr>
+<tr>
+<td><code>finish = length</code></td>
+<td>帧数、尾音和实际内容</td>
+<td>保留现场，拆短后复查</td>
+</tr>
+<tr>
+<td>新目录报错</td>
+<td>目标是否已存在，父目录是否有效</td>
+<td>在 <code>runs/</code> 内新建唯一输出名，避免重用旧结果</td>
+</tr>
+</tbody>
+</table>
+<h2 id="topic-6">12 GiB 是否适合 32 GB 电脑</h2>
+<p>进程通过 20 GiB 提交限制，只证明该进程在指定条件下能够完成。12 GiB A 组整机提交一轮增加 23.12 GiB，B2 达 25.11 GiB。8 GiB B2 达 23.29 GiB。系统、桌面、文件缓存和其他应用都需要空间。物理 32 GB 主机仍需记录可用内存低点、提交峰、分页和真实等待。</p>
+<p><a href="measurements.html">查看完整比较与采样限制</a> · <a href="../plan.html">返回配置助手</a></p></article>
+ <nav class="step" aria-label="前后章节"><a href="measurements.html"><small>上一篇</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>性能与复核</strong></a><a href="agent.html"><small>下一篇</small><strong>Agent 接入<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>本文目录</div><nav aria-label="本文目录"><a href="#topic-1">8 GiB 档怎样判断质量</a><a href="#topic-2">100 条样本里看到了什么</a><a href="#topic-3">为什么仍要单列 S1C</a><a href="#topic-4">实测过的弯路</a><a href="#topic-5">先按症状定位</a><a href="#topic-6">12 GiB 是否适合 32 GB 电脑</a></nav><a href="#main" class="backtop">回到顶部 ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>独立研究项目 · 与 Fish Audio 无官方隶属关系</p></div>
+<nav aria-label="数据与来源">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../LICENSE">非商业许可</a>
+<a href="../data/summary.csv" download>下载 CSV</a>
+<a href="../data/benchmarks.json" download>数据 JSON</a>
+<a href="../llms.txt">llms.txt</a>
+<a href="sources.html">来源与许可</a>
+</nav></div></footer>
+</body></html>

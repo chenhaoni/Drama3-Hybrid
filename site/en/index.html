@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid inference for Drama 3 · Drama 3</title>
+<meta name="description" content="Explore four Drama 3 memory tiers, per-line timings and a local planner.">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="alternate" hreflang="zh-CN" href="../index.html">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/home.css">
+<script defer src="../assets/base.js"></script><script defer src="../assets/measurements.js"></script><script defer src="../assets/home.js"></script>
+</head>
+<body class="page-home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>Hybrid inference</em></a>
+<nav aria-label="Main pages"><a aria-current="page" href="index.html">Home</a><a href="#results">Benchmarks</a><a href="plan.html">Planner</a><a href="docs/index.html">Guide</a></nav>
+<a class="lang" data-language aria-label="切换至简体中文" hreflang="zh-CN" href="../index.html">中文</a>
+</div></header>
+<main id="main">
+<section class="hero frame" aria-label="Hybrid inference for Drama 3">
+<div class="intro">
+  <div class="signature"><span><i></i>Windows · CUDA</span><b>Built with Fish Audio</b></div>
+  <h1>59.54 seconds<br>of speech in<br><span>36.01 seconds.</span></h1>
+  <p>Three voices. Eighteen lines. By sharing the model between VRAM and system memory, the hybrid engine delivered the same audio in 36.01 seconds, down from 266.37. That’s <strong>7.40× the batch throughput</strong>.</p>
+  <div class="actions"><a href="#results" class="btn">Compare tiers<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid" target="_blank" rel="noopener noreferrer" class="inline-link">GitHub · Get the code<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
+  <p class="fine">RTX 5090 · 24 GiB cap · Mean of two warm batches. Startup excluded.<br>Local Studio, REST and MCP tools included. <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md">Install</a></p>
+</div>
+<figure class="desk" aria-labelledby="sample-head">
+  <div class="deskline">
+    <strong id="sample-head"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M2 9v4M6 4v14M10 1v20M14 6v10M18 9v4"/></svg>Line by line</strong>
+    <div class="takearrows"><button type="button" id="prev" aria-label="Previous line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg></button><span id="counter" class="mono">01 / 18</span><button type="button" id="next" aria-label="Next line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></div>
+  </div>
+  <div class="scope" aria-live="polite">
+    <div class="scopehead"><span class="mono" id="lineID">S4A</span><span id="voice"></span><span id="length" class="num"></span></div>
+    <svg id="wave" viewBox="0 0 480 133" preserveAspectRatio="none" role="img" aria-label="Normalized amplitude envelope, visual only"></svg>
+    <div class="ticks mono" aria-hidden="true" id="ticks"></div>
+  </div>
+  <div class="linecost">
+    <div><small>Batch baseline</small><strong class="num" id="was">9.17 s</strong></div>
+    <span class="to"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span>
+    <div><small>Hybrid engine</small><strong class="num" id="now">1.42 s</strong></div>
+    <div class="multiplier mono" id="lineGain"></div>
+  </div>
+  <label class="sr" for="seek">Select line 1 through 18</label><input id="seek" type="range" min="1" max="18" value="1" step="1">
+  <figcaption>Drag to select a line. Each measured envelope is paired with its mean processing time across two rounds.</figcaption>
+</figure>
+</section>
+<noscript><div class="frame notice">Enable JavaScript for the charts, or read the <a href="docs/measurements.html">benchmark tables</a>.</div></noscript>
+<section class="results" id="results"><div class="frame">
+ <div class="reshead"><div><div class="eyebrow">01 / BENCHMARKS</div><h2>What changes with the memory budget?</h2></div>
+  <div class="switch" id="tiers" role="group" aria-label="VRAM tier"><button type="button" data-tier="24" aria-pressed="true">24 GiB</button><button type="button" data-tier="16" aria-pressed="false">16 GiB</button><button type="button" data-tier="12" aria-pressed="false">12 GiB</button><button type="button" data-tier="8" aria-pressed="false">8 GiB</button></div>
+ </div>
+ <p class="method">One RTX 5090 (475 W), 127.11 GiB RAM. All tiers use capacity limits on that machine. Physical smaller cards and a 32 GB PC remain untested.</p>
+ <div class="board">
+   <div class="compare">
+    <div class="compareHead"><h3>Time for 18 lines</h3>
+      <label class="sr" for="mode">Comparison mode</label><select id="mode"></select>
+    </div>
+    <div id="chart" aria-live="polite"></div><p id="chartNote"></p>
+   </div>
+   <div id="profile" aria-live="polite"></div>
+ </div>
+ <div class="rnote" id="caution" role="note"></div>
+ <details class="fold"><summary>How much did the rounds vary?</summary><div id="rounds" class="table-scroll"></div><p>Timing excludes initial load, role preparation and export. Pooled RTF divides total time by total audio duration. Below 1 means the batch finished faster than playback.</p></details>
+ <details class="fold"><summary>What about using the entire 32 GB on a 5090?</summary>
+ <p>There is no full-budget 32 GiB run. The 36.01 s result uses a 24 GiB cap. Runtime does not scale directly with VRAM, and both commit headroom and the driver budget still matter.</p></details>
+ <div class="more"><a href="docs/measurements.html" class="inline-link">See the baseline, default chunks and sampling gaps<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a><a href="../data/summary.csv" download>Download results ↓ CSV</a></div>
+</div></section>
+<section class="explain frame">
+ <div><div class="eyebrow">02 / ENGINE</div><h2>How does the model fit?</h2><p>Drama 3 has 10,240 routed experts. Each step uses just a subset. The engine keeps frequent experts on the GPU and brings in the others as needed.</p>
+ <a href="docs/architecture.html" class="inline-link">Explore memory and decoding<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a></div>
+ <div class="benefits">
+ <div class="benefit"><span>01</span><div><h3>Keep frequent weights close</h3><p>Keep frequent experts in VRAM. Pin the rest in RAM when possible, or load on demand from a file cache or bounded storage.</p></div></div>
+ <div class="benefit"><span>02</span><div><h3>Reuse the shared prompt</h3><p>Restore shared role state. Each new line still uses its own seed and is generated from scratch.</p></div></div>
+ <div class="benefit"><span>03</span><div><h3>Separate reference encoding</h3><p>Encode references separately. The resident decoder takes 0.73 GiB, down from 4.58 GiB for the full codec.</p></div></div>
+ </div>
+</section>
+<section class="frame closing">
+ <div><h2>Find a starting configuration.</h2><p>Enter three available capacities. The planner runs locally without inspecting your device.</p></div><a href="plan.html" class="btn">Open planner<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></a>
+</section>
+</main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>Independent research · No affiliation with Fish Audio</p></div>
+<nav aria-label="Resources">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../LICENSE">Noncommercial license</a>
+<a href="../data/summary.csv" download>Download CSV</a>
+<a href="../data/benchmarks.json" download>Data JSON</a>
+<a href="../llms.txt">llms.txt</a>
+<a href="docs/sources.html">Sources & terms</a>
+</nav></div></footer>
+</body></html>

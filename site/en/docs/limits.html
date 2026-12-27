@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quality boundaries and troubleshooting · Drama 3</title>
+<meta name="description" content="Quality boundaries and troubleshooting · Hybrid inference guide">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="alternate" hreflang="zh-CN" href="../../docs/limits.html">
+<link rel="stylesheet" href="../../assets/base.css"><link rel="stylesheet" href="../../assets/docs.css">
+<script defer src="../../assets/base.js"></script><script defer src="../../assets/find-en.js"></script><script defer src="../../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>Hybrid inference</em></a>
+<nav aria-label="Main pages"><a href="../index.html">Home</a><a href="../index.html#results">Benchmarks</a><a href="../plan.html">Planner</a><a aria-current="page" href="index.html">Guide</a></nav>
+<a class="lang" data-language aria-label="切换至简体中文" hreflang="zh-CN" href="../../docs/limits.html">中文</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">Technical guide</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search the guide" placeholder="Search docs" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>All chapters</summary><nav aria-label="Chapters"><a href="index.html"><span class="mono">01</span>Start here</a><a href="start.html"><span class="mono">02</span>Quickstart</a><a href="architecture.html"><span class="mono">03</span>Architecture</a><a href="reference.html"><span class="mono">04</span>CLI &amp; planning</a><a href="api.html"><span class="mono">05</span>Session API</a><a href="measurements.html"><span class="mono">06</span>Measurements</a><a href="limits.html" aria-current="page"><span class="mono">07</span>Limits &amp; fixes</a><a href="agent.html"><span class="mono">08</span>Agent guide</a><a href="sources.html"><span class="mono">09</span>Sources &amp; terms</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>Full Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">Guide</a><span>/</span>Limits &amp; fixes</div>
+ <article><h1>Quality boundaries and troubleshooting</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="limits.md" download>Page Markdown ↓</a></div>
+ <p>Separate three questions. <strong>Did the run finish? Did the output match? Does it sound right?</strong> These require, respectively, process records, raw codes and PCM, and listening.</p>
+<h2 id="topic-1">Assessing the 8 GiB profile</h2>
+<p>The precision tag <code>lossy_w8g128_approved_blind</code> identifies a lossy profile. Its 36 primary held-out instances matched the W8 archive. Relative to FP8 the output duration changed from 59.54 to 54.01 s. Archive consistency alone says little about perceived quality.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Check</th>
+<th scope="col">Result</th>
+<th scope="col">Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two objective screens</td>
+<td>20 examples × 5 seeds, 100 normal stops, both screens passed</td>
+<td>Defined automated checks</td>
+</tr>
+<tr>
+<td>Blind listening</td>
+<td>One listener, six pairs, W8 won 3, tied 2, lost 1</td>
+<td>These samples and this listener</td>
+</tr>
+<tr>
+<td>Separate control S1C</td>
+<td>W8 reached 192 frames in 2/5 seeds, FP8 in 0/5</td>
+<td>Near-silent tail risk. Excluded from the two checks above</td>
+</tr>
+<tr>
+<td>Current regression</td>
+<td>Seed 2200 hit the cap again during 8 GiB S1C prefix preparation</td>
+<td>Control step outside the 18 held-out lines</td>
+</tr>
+</tbody>
+</table>
+<h2 id="topic-2">What the 100 scored examples show</h2>
+<p>The scored set used five seeds for each of 18 primary lines, an edited line and S2C. All 100 W8 trials stopped normally. V1 raised 47 paired-distance advisories and one change in stopping behavior. On S2C, FP8 reached the cap while W8 stopped normally. Neither screen raised a blocking finding. Across the 18 primary lines, all 540 five-seed median distances for 30 features fell at or below their reference 95th percentiles. Acoustic features only help screen the samples. Perceived quality needs listening.</p>
+<h2 id="topic-3">Why report S1C separately?</h2>
+<p>An earlier anomaly led to the selection of this control. With seeds 2200 and 10103, W8 reached the cap with low-energy tails of <strong>6.46 s</strong> and <strong>6.11 s</strong>. FP8 stopped normally for both. The count of 2 in 5 describes one selected line and cannot estimate a general failure rate.</p>
+<p>Tail measurements use a 20 ms RMS window and a 10 ms hop. The activity threshold is the higher of −65 dBFS and the peak window level minus 38 dB. See <a href="../../data/quality.json">frame counts, stop reasons and tail durations for all five pairs</a>.</p>
+<p>Before delivery, listen for pauses, omissions, endings and voice consistency. Keep the original result, split the text at a natural boundary and regenerate any length-capped line. Automatic trimming can hide truncation. For original precision, evaluate an FP8 profile at 12 GiB or above.</p>
+<h2 id="topic-4">What did not solve the problem</h2>
+<p><strong>Increasing GPU residency alone.</strong> In an earlier fixed short-line experiment, going from 0 to 2,141 rows cut the logical cold payload by 51.34%, but layer calls still needing cold experts only fell from 1,400 to 1,388. Measure traffic and host scheduling separately. This was a different workload from M2.</p>
+<p><strong>Adding one more whole layer.</strong> Boundary probes exceeded local VRAM with 21 batch layers or 13 resident layers at 24 GiB, and with 11 batch layers at 16 GiB. Main runs used 20, 12 and 10 respectively. The 16 GiB two-layer resident configuration had only 24 MiB local headroom. Check peaks with a short input on different hardware.</p>
+<p><strong>Relying only on the allocator.</strong> With the host limit removed and 32-row chunks, the local 8 GiB baseline reached about 8.29 GiB. A 16-row run completed but still required almost 55 GiB of process commit. The allocator covers only part of memory. Check segment budgets and process commit as well.</p>
+<p><strong>Treating chunk sizes as equivalent.</strong> The 24 GiB default of 128 rows took 222.15 s compared with 266.37 s at 32 rows, but produced only 51.18 s of audio. No line had matching codes. A direct ratio would mix speed and output length.</p>
+<p><strong>Treating direct reads as a guaranteed floor.</strong> A depends on the system file cache. B2 depends on device caches, read latency and LRU hits. At 12 GiB B2 requested fewer bytes yet took about 47.68 s longer to finish the same batch. Both are observed operating points.</p>
+<h2 id="topic-5">Diagnose the symptom first</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">Symptom</th>
+<th scope="col">Inspect</th>
+<th scope="col">Next action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Insufficient free VRAM</code> or <code>MemoryError</code></td>
+<td>Free VRAM, available RAM, commit headroom</td>
+<td>Recheck capacities, clear overrides or lower the tier. Confirm W8 is acceptable</td>
+</tr>
+<tr>
+<td>Baseline fails at load</td>
+<td>Job events, exit code, process peak</td>
+<td>Event 9 identifies a process commit limit. Avoid inferring VRAM exhaustion from that event</td>
+</tr>
+<tr>
+<td><code>Invalid cold manifest</code></td>
+<td>Moved or replaced bank or shards</td>
+<td>Keep the old copy and run <code>prepare</code> under a new path</td>
+</tr>
+<tr>
+<td><code>Prompt exceeds graph capacity</code></td>
+<td>Actual rows including references and text</td>
+<td>Shorten the reference or split the request, then replan</td>
+</tr>
+<tr>
+<td><code>Wrong prefix state</code></td>
+<td>Role, boundary and snapshot availability</td>
+<td>Start a new session and call <code>plan_prefixes</code> on the batch first</td>
+</tr>
+<tr>
+<td><code>Use the owning stream</code></td>
+<td>Thread, stream and session lifetime</td>
+<td>Serialize on the owning thread and original CUDA stream</td>
+</tr>
+<tr>
+<td><code>Reference identity or digest</code></td>
+<td>Device, codec, transcript and codes</td>
+<td>Check provenance, then re-encode authorized audio on the same device if needed</td>
+</tr>
+<tr>
+<td><code>finish = length</code></td>
+<td>Frames, ending, actual words</td>
+<td>Preserve the result and retry shorter segments</td>
+</tr>
+<tr>
+<td>Output creation fails</td>
+<td>Destination existence and parent</td>
+<td>Use a unique new directory under <code>runs/</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="topic-6">Does 12 GiB fit a physical 32 GB host?</h2>
+<p>Passing a 20 GiB process limit proves completion under that process constraint. System commit rose by 23.12 GiB in one 12 GiB A round and by 25.11 GiB in B2. At 8 GiB B2 reached 23.29 GiB. The desktop, system, file cache and other applications share the machine. On a physical 32 GB host, measure minimum available RAM, commit peaks, paging and actual wait time.</p>
+<p><a href="measurements.html">Measurements and sampling limitations</a> · <a href="../plan.html">Planner</a></p></article>
+ <nav class="step" aria-label="Adjacent pages"><a href="measurements.html"><small>Previous</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>Measurements</strong></a><a href="agent.html"><small>Next</small><strong>Agent guide<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>On this page</div><nav aria-label="On this page"><a href="#topic-1">Assessing the 8 GiB profile</a><a href="#topic-2">What the 100 scored examples show</a><a href="#topic-3">Why report S1C separately?</a><a href="#topic-4">What did not solve the problem</a><a href="#topic-5">Diagnose the symptom first</a><a href="#topic-6">Does 12 GiB fit a physical 32 GB host?</a></nav><a href="#main" class="backtop">Back to top ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>Independent research · No affiliation with Fish Audio</p></div>
+<nav aria-label="Resources">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../../LICENSE">Noncommercial license</a>
+<a href="../../data/summary.csv" download>Download CSV</a>
+<a href="../../data/benchmarks.json" download>Data JSON</a>
+<a href="../../llms.txt">llms.txt</a>
+<a href="sources.html">Sources & terms</a>
+</nav></div></footer>
+</body></html>

@@ -1,0 +1,48 @@
+# Drama 3 混合推理引擎 / Hybrid inference for Drama 3
+
+> Built with Fish Audio. Independent Windows CUDA research. This static package contains guides, a resource planner, examples and measured results. A separately configured local engine is required to synthesize speech. Paths are relative to this file.
+
+## Local software / 本机软件
+
+[GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [本地安装](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/install.md) · [工作台 · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.md) · [Agent 索引](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt)
+
+[GitHub](https://github.com/chenhaoni/Drama3-Hybrid) · [Install locally](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md) · [Studio · REST · MCP](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.en.md) · [Agent index](https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt)
+
+[Custom noncommercial license](LICENSE) · [Upstream](LICENSE-Fish-Audio.txt)
+
+## 简体中文
+
+- [项目卡](README.md) 先看同一段 59.54 秒成音的两种处理时间。
+- [完整技术手册](docs/TECHNICAL_DEEP_DIVE.md) 包含九章、复核方法和来源。
+- [Agent 接入](docs/agent.md) 说明结构化数据、代码位置和验收顺序。
+- [快速上手](docs/start.md) · [规划与参数](docs/reference.md) · [会话与数据](docs/api.md)
+- [架构](docs/architecture.md) · [实测依据](docs/measurements.md) · [限制与排错](docs/limits.md) · [来源与许可](docs/sources.md)
+
+## English
+
+- [Project card](README.en.md) and [full technical guide](en/docs/TECHNICAL_DEEP_DIVE.md)
+- [Agent guide](en/docs/agent.md) with the schema, source map and acceptance sequence
+- [Quickstart](en/docs/start.md) · [CLI and resource guards](en/docs/reference.md) · [Session contract](en/docs/api.md)
+- [Architecture](en/docs/architecture.md) · [Measurement methods](en/docs/measurements.md) · [Limitations](en/docs/limits.md) · [Versions and terms](en/docs/sources.md)
+
+## Data and verification
+
+- [benchmarks.json](data/benchmarks.json) uses schema `drama3.m2.public.1`. Follow `tiers[tier].engine` and `tiers[tier].base` into `profiles`. A null speed means the matched comparison is unavailable.
+- [summary.csv](data/summary.csv) contains 20 configurations, including load failures. Read as UTF-8 with BOM.
+- [utterances.csv](data/utterances.csv) has 198 rows, 11 profiles and 18 line IDs each. Times are milliseconds per round. Audio uses 44,100 samples per second.
+- [quality.json](data/quality.json) separates the 100 scored examples, six listening pairs and five S1C comparisons. The first screen raised 48 advisories and no blocking findings.
+- [SHA256SUMS](SHA256SUMS) and [verification script](tools/verify.py) support `python -B tools/verify.py` from this directory. The script checks published files and arithmetic. It cannot verify raw waveforms from summary data.
+- [Upstream notice](NOTICE.txt) covers attribution and the distribution boundary.
+
+## Interpretation
+
+- 所有数据来自同一台 RTX 5090 限额实验。24 / 16 GiB 的同输出热批量倍率是 7.40× / 7.03×。12 / 8 GiB 同限基线均在加载中断，不能推算倍率。8 GiB 的 W8 有损，另测控制句 S1C 在 5 个种子中有 2 次触及长度上限。
+- M2 was measured on 24 December 2026 on one capped RTX 5090. Physical smaller cards and uncapped 32 GiB operation remain untested. Warm times exclude startup. Process commit limits and whole-system commit are different quantities.
+- The 12 GiB output comparison uses a host-uncapped baseline. At 8 GiB, comparison with an archived W8 result tests repeatability only. Keep the 2/5 S1C length-limit finding separate from the 18-line benchmark.
+
+## Examples
+
+- [New request](examples/requests.json) and [request with a reference](examples/with-reference.json)
+- [One worker, one serial session](examples/session_demo.py) requires a prepared engine, GPU and cache.
+- [Export WAV](examples/export_wav.py) reads completed batch output. Review stop reasons and audio before use.
+- [中文配置助手](plan.html) · [Offline planner](en/plan.html) use manual inputs without hardware probing or inference.

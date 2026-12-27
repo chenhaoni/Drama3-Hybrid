@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四档性能与复核方法 · Drama 3</title>
+<meta name="description" content="四档性能与复核方法 · 混合推理引擎技术手册">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="alternate" hreflang="en" href="../en/docs/measurements.html">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/docs.css">
+<script defer src="../assets/base.js"></script><script defer src="../assets/find-zh.js"></script><script defer src="../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
+<nav aria-label="主要页面"><a href="../index.html">首页</a><a href="../index.html#results">四档实测</a><a href="../plan.html">配置助手</a><a aria-current="page" href="index.html">技术手册</a></nav>
+<a class="lang" data-language aria-label="Read in English" hreflang="en" href="../en/docs/measurements.html">EN</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">技术手册</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="搜索整本手册" placeholder="搜索文档" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>全部章节</summary><nav aria-label="章节"><a href="index.html"><span class="mono">01</span>从这里开始</a><a href="start.html"><span class="mono">02</span>快速上手</a><a href="architecture.html"><span class="mono">03</span>推理架构</a><a href="reference.html"><span class="mono">04</span>命令与规划</a><a href="api.html"><span class="mono">05</span>会话与数据</a><a href="measurements.html" aria-current="page"><span class="mono">06</span>性能与复核</a><a href="limits.html"><span class="mono">07</span>质量与排错</a><a href="agent.html"><span class="mono">08</span>Agent 接入</a><a href="sources.html"><span class="mono">09</span>来源与许可</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>下载完整 Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">技术手册</a><span>/</span>性能与复核</div>
+ <article><h1>四档性能与复核方法</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="measurements.md" download>本页 Markdown ↓</a></div>
+ <p><strong>一台机器，四种容量约束。</strong> 所有档位都来自 Windows 11、Ryzen 7 7800X3D、127.11 GiB 主存和 RTX 5090，功耗上限 475 W。CPU 推理线程数为 8。M2 于 2026 年 12 月 24 日完成。没有测未限额的 32 GiB 档。</p>
+<p><a href="../data/utterances.csv">逐句时间</a> · <a href="../data/summary.csv">完整汇总表</a> · <a href="../data/benchmarks.json">机器可读结果</a> · <a href="../tools/verify.py">公开复核脚本</a></p>
+<h2 id="topic-1">同样 18 句，实际等多久</h2>
+<p>采用本机 Drama 3 原始检查点、冻结的 Fish Speech 快照、Nebuluss Windows FP8 暂存池和完整 Codec 作为基线。暂存池明确排除 CUDA Graph 和并发请求。两条路径都用 32 行分块、同一套角色参考码、提示和种子。按预登记，从通过限制且输出逐位相同的基线中选择较快者。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">档 GiB</th>
+<th scope="col" style="text-align: right;">基线秒</th>
+<th scope="col" style="text-align: right;">引擎秒</th>
+<th scope="col" style="text-align: right;">音频秒</th>
+<th scope="col" style="text-align: right;">合并 RTF</th>
+<th scope="col" style="text-align: right;">加速</th>
+<th scope="col" style="text-align: right;">精度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24</td>
+<td style="text-align: right;">266.37</td>
+<td style="text-align: right;">36.01</td>
+<td style="text-align: right;">59.54</td>
+<td style="text-align: right;">0.605</td>
+<td style="text-align: right;">7.40×</td>
+<td style="text-align: right;">FP8</td>
+</tr>
+<tr>
+<td>16</td>
+<td style="text-align: right;">310.05</td>
+<td style="text-align: right;">44.10</td>
+<td style="text-align: right;">59.54</td>
+<td style="text-align: right;">0.741</td>
+<td style="text-align: right;">7.03×</td>
+<td style="text-align: right;">FP8</td>
+</tr>
+<tr>
+<td>12</td>
+<td style="text-align: right;">触及提交上限</td>
+<td style="text-align: right;">142.75</td>
+<td style="text-align: right;">59.54</td>
+<td style="text-align: right;">2.398</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">FP8</td>
+</tr>
+<tr>
+<td>8</td>
+<td style="text-align: right;">触及提交上限</td>
+<td style="text-align: right;">111.47</td>
+<td style="text-align: right;">54.01</td>
+<td style="text-align: right;">2.064</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">有损 W8</td>
+</tr>
+</tbody>
+</table>
+<p>时间取两轮均值。RTF 为两轮总等待除以总音频时长。倍率为两轮基线总等待除以引擎总等待。只对同限、同码、同波形的成对结果计算倍率。8 GiB 的输出时长与精度已经变化，直接拿它与 12 GiB 的原始秒数排序会误导。</p>
+<h2 id="topic-2">启动、批量与逐句交互</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">档 GiB</th>
+<th scope="col" style="text-align: right;">批量纯处理</th>
+<th scope="col" style="text-align: right;">含一次切换</th>
+<th scope="col" style="text-align: right;">逐句常驻</th>
+<th scope="col" style="text-align: right;">引擎</th>
+<th scope="col" style="text-align: right;">含切换比</th>
+<th scope="col" style="text-align: right;">逐句比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24</td>
+<td style="text-align: right;">266.37</td>
+<td style="text-align: right;">271.87</td>
+<td style="text-align: right;">301.69</td>
+<td style="text-align: right;">36.01</td>
+<td style="text-align: right;">7.55×</td>
+<td style="text-align: right;">8.38×</td>
+</tr>
+<tr>
+<td>16</td>
+<td style="text-align: right;">310.05</td>
+<td style="text-align: right;">315.81</td>
+<td style="text-align: right;">342.88</td>
+<td style="text-align: right;">44.10</td>
+<td style="text-align: right;">7.16×</td>
+<td style="text-align: right;">7.77×</td>
+</tr>
+</tbody>
+</table>
+<p>原版批量模式先生成所有码，再卸载模型、载入完整 Codec 并逐句解码。纯处理口径不计切换，另列含一次实测切换。逐句常驻同时保留模型和 Codec。引擎的每句计时包含提示构造、前缀恢复、自回归、清理和取得同步 PCM，排除模型载入、角色前缀建立、参考录入、结果核对、写文件和播放。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">档与路径</th>
+<th scope="col" style="text-align: right;">进程就绪秒</th>
+<th scope="col" style="text-align: right;">启动到首个 PCM</th>
+<th scope="col" style="text-align: right;">单句中位数</th>
+<th scope="col" style="text-align: right;">最慢一句</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24 · 基线</td>
+<td style="text-align: right;">27.59</td>
+<td style="text-align: right;">40.07</td>
+<td style="text-align: right;">16.05</td>
+<td style="text-align: right;">38.47</td>
+</tr>
+<tr>
+<td>24 · 引擎</td>
+<td style="text-align: right;">31.08</td>
+<td style="text-align: right;">33.78</td>
+<td style="text-align: right;">1.88</td>
+<td style="text-align: right;">4.19</td>
+</tr>
+<tr>
+<td>16 · 基线</td>
+<td style="text-align: right;">28.24</td>
+<td style="text-align: right;">43.19</td>
+<td style="text-align: right;">17.95</td>
+<td style="text-align: right;">44.61</td>
+</tr>
+<tr>
+<td>16 · 引擎</td>
+<td style="text-align: right;">31.26</td>
+<td style="text-align: right;">34.32</td>
+<td style="text-align: right;">2.28</td>
+<td style="text-align: right;">5.87</td>
+</tr>
+<tr>
+<td>12 · 引擎</td>
+<td style="text-align: right;">17.48</td>
+<td style="text-align: right;">27.64</td>
+<td style="text-align: right;">7.53</td>
+<td style="text-align: right;">17.99</td>
+</tr>
+<tr>
+<td>8 · 引擎</td>
+<td style="text-align: right;">21.79</td>
+<td style="text-align: right;">29.52</td>
+<td style="text-align: right;">5.82</td>
+<td style="text-align: right;">10.16</td>
+</tr>
+</tbody>
+</table>
+<p>首句为 S4A。启动起点是工作进程放行，包含框架导入和模型装载。父进程已顺读必要文件，参考码已存在。单句中位数为两轮各自中位数的均值。最慢一句取两轮最大值。没有测首个音频包。</p>
+<h2 id="topic-3">两轮的差异与磁盘成本</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">配置</th>
+<th scope="col" style="text-align: right;">正序秒</th>
+<th scope="col" style="text-align: right;">倒序秒</th>
+<th scope="col" style="text-align: right;">差值</th>
+<th scope="col" style="text-align: right;">均值</th>
+<th scope="col" style="text-align: right;">请求读 GiB</th>
+<th scope="col" style="text-align: right;">Job 峰</th>
+<th scope="col" style="text-align: right;">整机增量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b24l20c32p</td>
+<td style="text-align: right;">265.37</td>
+<td style="text-align: right;">267.37</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">266.37</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">53.74</td>
+<td style="text-align: right;">49.26</td>
+</tr>
+<tr>
+<td>e24</td>
+<td style="text-align: right;">35.91</td>
+<td style="text-align: right;">36.11</td>
+<td style="text-align: right;">0.21</td>
+<td style="text-align: right;">36.01</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">44.51</td>
+<td style="text-align: right;">45.71</td>
+</tr>
+<tr>
+<td>b16l10c32p</td>
+<td style="text-align: right;">296.29</td>
+<td style="text-align: right;">323.80</td>
+<td style="text-align: right;">27.51</td>
+<td style="text-align: right;">310.05</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">54.36</td>
+<td style="text-align: right;">54.62</td>
+</tr>
+<tr>
+<td>e16</td>
+<td style="text-align: right;">39.03</td>
+<td style="text-align: right;">49.18</td>
+<td style="text-align: right;">10.16</td>
+<td style="text-align: right;">44.10</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">44.16</td>
+<td style="text-align: right;">44.36</td>
+</tr>
+<tr>
+<td>e12</td>
+<td style="text-align: right;">134.38</td>
+<td style="text-align: right;">151.12</td>
+<td style="text-align: right;">16.74</td>
+<td style="text-align: right;">142.75</td>
+<td style="text-align: right;">651.2</td>
+<td style="text-align: right;">15.55</td>
+<td style="text-align: right;">23.12</td>
+</tr>
+<tr>
+<td>d12</td>
+<td style="text-align: right;">196.18</td>
+<td style="text-align: right;">184.68</td>
+<td style="text-align: right;">-11.50</td>
+<td style="text-align: right;">190.43</td>
+<td style="text-align: right;">409.3</td>
+<td style="text-align: right;">19.03</td>
+<td style="text-align: right;">25.11</td>
+</tr>
+<tr>
+<td>e8</td>
+<td style="text-align: right;">112.50</td>
+<td style="text-align: right;">110.45</td>
+<td style="text-align: right;">-2.05</td>
+<td style="text-align: right;">111.47</td>
+<td style="text-align: right;">484.1</td>
+<td style="text-align: right;">11.11</td>
+<td style="text-align: right;">20.37</td>
+</tr>
+<tr>
+<td>d8</td>
+<td style="text-align: right;">171.38</td>
+<td style="text-align: right;">158.91</td>
+<td style="text-align: right;">-12.48</td>
+<td style="text-align: right;">165.14</td>
+<td style="text-align: right;">337.3</td>
+<td style="text-align: right;">14.12</td>
+<td style="text-align: right;">23.29</td>
+</tr>
+</tbody>
+</table>
+<p>第一轮从 24 到 8 GiB，第二轮配置顺序完全反过来，台词顺序不变。16 GiB 纯处理的逐轮比为 7.59× 与 6.58×。仅两轮无法给出置信区间或分离后台负载的贡献。</p>
+<p>e12 / e8 使用系统缓存 A。d12 / d8 是相同锁页行数的 B2，预算为 8 / 12 GiB。12 GiB 另做 2,048 行的 A 与 9 GiB B2 单轮对照，分别为 135.48 和 171.51 秒。各组分开统计。请求读量含重复读。</p>
+<h2 id="topic-4">显存与主存要分开看</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">配置</th>
+<th scope="col" style="text-align: right;">本地显存</th>
+<th scope="col" style="text-align: right;">非本地</th>
+<th scope="col" style="text-align: right;">工作集</th>
+<th scope="col" style="text-align: right;">进程提交</th>
+<th scope="col" style="text-align: right;">整机提交增量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>e24</td>
+<td style="text-align: right;">14.373</td>
+<td style="text-align: right;">23.817</td>
+<td style="text-align: right;">27.834</td>
+<td style="text-align: right;">44.510</td>
+<td style="text-align: right;">45.708</td>
+</tr>
+<tr>
+<td>e16</td>
+<td style="text-align: right;">12.381</td>
+<td style="text-align: right;">25.818</td>
+<td style="text-align: right;">29.855</td>
+<td style="text-align: right;">44.159</td>
+<td style="text-align: right;">44.363</td>
+</tr>
+<tr>
+<td>e12</td>
+<td style="text-align: right;">10.387</td>
+<td style="text-align: right;">4.840</td>
+<td style="text-align: right;">8.931</td>
+<td style="text-align: right;">15.547</td>
+<td style="text-align: right;">23.124</td>
+</tr>
+<tr>
+<td>e8</td>
+<td style="text-align: right;">6.002</td>
+<td style="text-align: right;">9.346</td>
+<td style="text-align: right;">13.404</td>
+<td style="text-align: right;">11.114</td>
+<td style="text-align: right;">20.365</td>
+</tr>
+</tbody>
+</table>
+<p>单位 GiB。峰值分列，两轮取较高值。进程启动后、模型加载前设置并回读 PyTorch 分配器比例，分子为目标档 × 2³⁰，分母为 cudaMemGetInfo 总字节。再独立检查两套进程内 DXGI 采样的较高本地峰值，包括加载、192 帧压力波与回收。</p>
+<p>四档留出段非本地波动均为 0 MiB。主动注册量和释放量逐档相符，非本地峰值还包含框架锁页区。10 ms 是采样目标，原生采样器在引擎含复测组最长间隔 580.12 ms，全部正式及补充组最长 1,360.24 ms。无法排除间隔内的瞬时迁移。</p>
+<p>24 / 16 GiB 使用 64 GiB 进程提交限制，12 / 8 GiB 使用 20 GiB。后两档各两次基线均触发 Job 事件 9，12 GiB 以 0xC0000005 退出，8 GiB 捕获异常后返回 42。12 GiB A 组整机提交增量 23.12 / 20.35 GiB，额外复测 20.07 GiB。没有扣减背景漂移，不能判定稳定守住约 20.6 GiB。</p>
+<h2 id="topic-5">为何同时公布原版默认分块</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">档</th>
+<th scope="col" style="text-align: right;">块长</th>
+<th scope="col" style="text-align: right;">提交限额</th>
+<th scope="col" style="text-align: right;">轮数</th>
+<th scope="col" style="text-align: right;">等待秒</th>
+<th scope="col" style="text-align: right;">成音秒</th>
+<th scope="col" style="text-align: right;">同码句</th>
+<th scope="col" style="text-align: right;">进程提交</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">64.0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">222.15</td>
+<td style="text-align: right;">51.18</td>
+<td style="text-align: right;">0/18</td>
+<td style="text-align: right;">53.74</td>
+</tr>
+<tr>
+<td>16</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">64.0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">245.27</td>
+<td style="text-align: right;">51.18</td>
+<td style="text-align: right;">0/18</td>
+<td style="text-align: right;">54.36</td>
+</tr>
+<tr>
+<td>12</td>
+<td style="text-align: right;">128</td>
+<td style="text-align: right;">不限</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">249.32</td>
+<td style="text-align: right;">51.18</td>
+<td style="text-align: right;">0/18</td>
+<td style="text-align: right;">54.73</td>
+</tr>
+<tr>
+<td>12</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">不限</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">339.89</td>
+<td style="text-align: right;">59.54</td>
+<td style="text-align: right;">36/36</td>
+<td style="text-align: right;">54.73</td>
+</tr>
+<tr>
+<td>8</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">不限</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">326.72</td>
+<td style="text-align: right;">51.18</td>
+<td style="text-align: right;">0/18</td>
+<td style="text-align: right;">54.98</td>
+</tr>
+<tr>
+<td>8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">不限</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">422.78</td>
+<td style="text-align: right;">66.22</td>
+<td style="text-align: right;">0/36</td>
+<td style="text-align: right;">54.99</td>
+</tr>
+</tbody>
+</table>
+<p>默认 128 行的三档彼此输出一致，但相对 32 行参照没有一句同码。8 GiB 的 16 行输出恰好也是 51.18 秒，逐句比较与 128 行组仍完全不同。8 行的 S4C 两次触顶。输出时长相同不能代替逐位检查。</p>
+<h2 id="topic-6">怎样复核</h2>
+<p>完整证据含 26 个探测与排除项，以及 33 个正式和补充进程。最初的预览脚本未在逐句分支保留第二句生成码，导致索引异常。受影响的三项独立保留，修复测量器后按统一版本重新执行正式序列。漂移和采样间隔复查均未替换主轮。</p>
+<p>每个正式进程按固定顺序执行 27 项，第 8 至 25 项为 S4A 至 S9C 的 18 句。原始核验把 24 / 16 GiB 两种原版与引擎、12 GiB 不限主机原版与引擎逐轮配对，共 10 组、180 个配对实例、26,255,360 个 float32 采样点。生成码、停止原因与波形全部一致。原始样本不随本页分发。</p>
+<p>下载完整静态包后，在包根目录用 Python 3.10 或更新版本运行下面的脚本。它检查发布清单与表间算术关系，不运行模型。</p>
+<pre><code class="language-powershell">python -B .\tools\verify.py
+</code></pre>
+<p>持有原始实验目录、对应虚拟环境和模型的审阅者，还可在当时的实验根目录运行以下命令。精简引擎和公开资料不包含完整 runs 树。迁移后需核对环境与文件标识，原始通过记录不代表每个副本都已复验。</p>
+<pre><code class="language-powershell">.\run.ps1 runs.m2release_20261224_153259.check --verify
+.\run.ps1 lab.fingerprint phase1
+</code></pre>
+<p>M2 evidence.json · SHA-256</p>
+<pre><code class="language-text">f05b3fcd42bc96fc2be4f1304de18578b1704deb53eb42191cf5d52a9f001550
+</code></pre></article>
+ <nav class="step" aria-label="前后章节"><a href="api.html"><small>上一篇</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>会话与数据</strong></a><a href="limits.html"><small>下一篇</small><strong>质量与排错<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>本文目录</div><nav aria-label="本文目录"><a href="#topic-1">同样 18 句，实际等多久</a><a href="#topic-2">启动、批量与逐句交互</a><a href="#topic-3">两轮的差异与磁盘成本</a><a href="#topic-4">显存与主存要分开看</a><a href="#topic-5">为何同时公布原版默认分块</a><a href="#topic-6">怎样复核</a></nav><a href="#main" class="backtop">回到顶部 ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>独立研究项目 · 与 Fish Audio 无官方隶属关系</p></div>
+<nav aria-label="数据与来源">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../LICENSE">非商业许可</a>
+<a href="../data/summary.csv" download>下载 CSV</a>
+<a href="../data/benchmarks.json" download>数据 JSON</a>
+<a href="../llms.txt">llms.txt</a>
+<a href="sources.html">来源与许可</a>
+</nav></div></footer>
+</body></html>

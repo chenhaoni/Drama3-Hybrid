@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="903" height="649" viewBox="0 0 903 649" role="img" aria-labelledby="heading">
+<title id="heading">一条台词怎样变成波形</title>
+<rect width="903" height="649" rx="24" fill="#f2f6ef"/>
+<g font-family="Segoe UI,Microsoft YaHei UI,PingFang SC,system-ui,sans-serif"><defs><marker id="end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10z" fill="#357763"/></marker></defs><text x="32" y="46" text-anchor="start" font-size="27" font-weight="700" fill="#113c33">一条台词怎样变成波形</text>
+<rect x="31" y="77" width="245" height="91" rx="13" fill="#fff"/><text x="153.5" y="113" text-anchor="middle" font-size="21" font-weight="650" fill="#0d4438">台词与参考码</text>
+<text x="153.5" y="142" text-anchor="middle" font-size="16" font-weight="450" fill="#48645b">逐句独立种子</text>
+<rect x="329" y="77" width="245" height="91" rx="13" fill="#fff"/><text x="451.5" y="113" text-anchor="middle" font-size="21" font-weight="650" fill="#0d4438">共同前缀</text>
+<text x="451.5" y="142" text-anchor="middle" font-size="16" font-weight="450" fill="#48645b">恢复状态或预填充</text>
+<rect x="627" y="77" width="245" height="91" rx="13" fill="#fff"/><text x="749.5" y="113" text-anchor="middle" font-size="21" font-weight="650" fill="#0d4438">逐帧路由</text>
+<text x="749.5" y="142" text-anchor="middle" font-size="16" font-weight="450" fill="#48645b">每层选择 8 个专家</text>
+<path d="M278 122L319 122" stroke="#357763" stroke-width="2.5" marker-end="url(#end)" fill="none"/><path d="M576 122L617 122" stroke="#357763" stroke-width="2.5" marker-end="url(#end)" fill="none"/><rect x="31" y="225" width="841" height="205" rx="17" fill="#123c33"/><text x="57" y="266" text-anchor="start" font-size="23" font-weight="650" fill="#edffee">按全局热度放置专家</text>
+<text x="844" y="266" text-anchor="end" font-size="18" font-weight="550" fill="#bbdacf">40 × 256 = 10,240</text>
+<rect x="53" y="296" width="249" height="91" rx="13" fill="#c0f780"/><text x="177.5" y="332" text-anchor="middle" font-size="21" font-weight="650" fill="#0d4438">GPU 热区</text>
+<text x="177.5" y="361" text-anchor="middle" font-size="16" font-weight="450" fill="#48645b">常用专家</text>
+<rect x="327" y="296" width="249" height="91" rx="13" fill="#e1f4ec"/><text x="451.5" y="332" text-anchor="middle" font-size="21" font-weight="650" fill="#0d4438">锁页主存</text>
+<text x="451.5" y="361" text-anchor="middle" font-size="16" font-weight="450" fill="#48645b">映射或搬运窗</text>
+<rect x="601" y="296" width="249" height="91" rx="13" fill="#fff"/><text x="725.5" y="332" text-anchor="middle" font-size="21" font-weight="650" fill="#0d4438">只读文件</text>
+<text x="725.5" y="361" text-anchor="middle" font-size="16" font-weight="450" fill="#48645b">A / B2 的冷行</text>
+<path d="M749 169L749 216" stroke="#357763" stroke-width="2.5" marker-end="url(#end)" fill="none"/><path d="M176 431L176 473" stroke="#357763" stroke-width="2.5" marker-end="url(#end)" fill="none"/><rect x="31" y="482" width="245" height="91" rx="13" fill="#fff"/><text x="153.5" y="518" text-anchor="middle" font-size="21" font-weight="650" fill="#0d4438">执行计算图</text>
+<text x="153.5" y="547" text-anchor="middle" font-size="16" font-weight="450" fill="#48645b">1 或 41 段主体图</text>
+<rect x="329" y="482" width="245" height="91" rx="13" fill="#fff"/><text x="451.5" y="518" text-anchor="middle" font-size="21" font-weight="650" fill="#0d4438">生成码</text>
+<text x="451.5" y="547" text-anchor="middle" font-size="16" font-weight="450" fill="#48645b">每帧 11 列</text>
+<rect x="627" y="482" width="245" height="91" rx="13" fill="#fff"/><text x="749.5" y="518" text-anchor="middle" font-size="21" font-weight="650" fill="#0d4438">解码为波形</text>
+<text x="749.5" y="547" text-anchor="middle" font-size="16" font-weight="450" fill="#48645b">44.1 kHz · float32</text>
+<path d="M278 527L319 527" stroke="#357763" stroke-width="2.5" marker-end="url(#end)" fill="none"/><path d="M576 527L617 527" stroke="#357763" stroke-width="2.5" marker-end="url(#end)" fill="none"/><text x="32" y="618" text-anchor="start" font-size="18" font-weight="500" fill="#113c33">高内存模式无需冷文件。A 和 B2 在路由边界按需取行。</text>
+</g></svg>

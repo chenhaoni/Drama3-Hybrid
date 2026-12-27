@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From two lines to a WAV · Drama 3</title>
+<meta name="description" content="From two lines to a WAV · Hybrid inference guide">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="alternate" hreflang="zh-CN" href="../../docs/start.html">
+<link rel="stylesheet" href="../../assets/base.css"><link rel="stylesheet" href="../../assets/docs.css">
+<script defer src="../../assets/base.js"></script><script defer src="../../assets/find-en.js"></script><script defer src="../../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>Hybrid inference</em></a>
+<nav aria-label="Main pages"><a href="../index.html">Home</a><a href="../index.html#results">Benchmarks</a><a href="../plan.html">Planner</a><a aria-current="page" href="index.html">Guide</a></nav>
+<a class="lang" data-language aria-label="切换至简体中文" hreflang="zh-CN" href="../../docs/start.html">中文</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">Technical guide</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search the guide" placeholder="Search docs" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>All chapters</summary><nav aria-label="Chapters"><a href="index.html"><span class="mono">01</span>Start here</a><a href="start.html" aria-current="page"><span class="mono">02</span>Quickstart</a><a href="architecture.html"><span class="mono">03</span>Architecture</a><a href="reference.html"><span class="mono">04</span>CLI &amp; planning</a><a href="api.html"><span class="mono">05</span>Session API</a><a href="measurements.html"><span class="mono">06</span>Measurements</a><a href="limits.html"><span class="mono">07</span>Limits &amp; fixes</a><a href="agent.html"><span class="mono">08</span>Agent guide</a><a href="sources.html"><span class="mono">09</span>Sources &amp; terms</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>Full Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">Guide</a><span>/</span>Quickstart</div>
+ <article><h1>From two lines to a WAV</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="start.md" download>Page Markdown ↓</a></div>
+ <p class="release-links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md">Install locally</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.en.md">Studio · REST · MCP</a></p><img src="../../assets/studio-en.png" alt="Studio preview with example hardware, text and paths"><p><em>Studio preview with example hardware, text and paths</em></p>
+ <p>Start with a prepared Windows installation. Generate two short requests without a reference, check their endings, then add a voice. Links on this page provide examples and a conversion helper.</p>
+<h2 id="topic-1">1　Check the working directory</h2>
+<p>Open PowerShell in the engine root. These commands check the environment and plan without starting CUDA.</p>
+<pre><code class="language-powershell">Test-Path .\run.ps1
+Test-Path .\.venv\Scripts\python.exe
+Test-Path .\.local\baseline.json
+Test-Path .\.local\ref\SHA256SUMS
+Test-Path .\results\pilot-hot.json
+.\run.ps1 study.engine_v2 plan --free-vram 12 --available-ram 24 --commit-headroom 26
+</code></pre>
+<p>The first five checks should return <code>True</code>. A missing file indicates an incomplete installation. A successful plan checks capacity numbers only.</p>
+<p>Enter <strong>free VRAM, available physical RAM and system commit headroom</strong> as whole GiB. Windows Task Manager shows committed memory as used / limit. A display of 38 / 64 leaves about 26 GiB. These example inputs select 12 GiB, A, 776 GPU slots and 1,792 warm rows. For other values, use the <a href="../plan.html">planner</a>.</p>
+<h2 id="topic-2">2　Use or prepare a cache</h2>
+<p>Reuse a previously verified <code>runs/cache</code>. To create or verify both the expert bank and W8 cache, run the command below. Reading and writing these files takes time.</p>
+<pre><code class="language-powershell">.\run.ps1 study.engine_v2 prepare runs/cache
+</code></pre>
+<p>The FP8 bank uses about 30.04 GiB and W8 files about 2.23 GiB. Account for the checkpoint separately and leave an additional 8 GiB when creating the cache. If verification fails, preserve the old directory, build under a fresh path in <code>runs/</code> and update <code>--cache</code> accordingly.</p>
+<h2 id="topic-3">3　Prepare requests</h2>
+<p>Save <a href="../../examples/requests.json">requests.json</a> in the engine root or write the following as UTF-8 without a BOM. Supply nonempty text and an integer seed for each line. Keep the order stable.</p>
+<pre><code class="language-json">{
+  &quot;requests&quot;: [
+    {&quot;text&quot;: &quot;雨停了。你看，整座城都亮了起来。&quot;, &quot;seed&quot;: 1214},
+    {&quot;text&quot;: &quot;The last train is still at the platform.&quot;, &quot;seed&quot;: 1215}
+  ]
+}
+</code></pre>
+<p>This example omits roles. Keeping the same seed cannot guarantee identical audio if chunking, references or the software revision change.</p>
+<h2 id="topic-4">4　Generate and inspect</h2>
+<p>This step uses the GPU. Confirm the selected profile fits and no other session is running. Execute these commands in the same PowerShell window. Replace the example profile with the planner's options if needed.</p>
+<pre><code class="language-powershell">$out = &quot;runs/demo-&quot; + [guid]::NewGuid().ToString(&quot;N&quot;)
+.\run.ps1 study.engine_v2 batch .\requests.json $out --cache runs/cache --target 12 --mode A --warm-slots 1792
+if ($LASTEXITCODE -ne 0) { throw &quot;Batch did not finish&quot; }
+$report = Get-Content -LiteralPath &quot;$out/report.json&quot; -Raw -Encoding utf8 | ConvertFrom-Json
+$report.outputs | Select-Object name, finish, frames, sample_rate, request_ms
+</code></pre>
+<p>Expect <code>request_0000</code> and <code>request_0001</code>. Look for <code>finish = eos</code>. Review a <code>length</code> result or split the text and retry. A line is capped at 192 frames of 2,048 samples, about 8.92 s at 44.1 kHz.</p>
+<p>The output directory must be new, under the engine's <code>runs/</code>, with an existing parent. Preserve partial files and the first error if a job fails. Retry under a fresh name.</p>
+<h2 id="topic-5">5　Export line one</h2>
+<p>The batch CLI writes <code>.npy</code> arrays. Save <a href="../../examples/export_wav.py">export_wav.py</a> into the engine root and run it from the same window. It works only on existing output, without playback or inference.</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe -E -s -B -X utf8 .\export_wav.py $out 0 &quot;$out/line-01.wav&quot;
+</code></pre>
+<p>The helper validates the stop reason, sample rate, frame count and finite values. It creates a new mono float32 WAV at 44.1 kHz and verifies the samples bit for bit on readback. Indices start at zero. Existing destinations and length-capped lines are rejected.</p>
+<h2 id="topic-6">6　Reuse one voice for several lines</h2>
+<p>Use recordings you have permission to use. Prepare a mono 44,100 Hz WAV containing at least 2,048 samples and save it as <code>role.wav</code>. Place <a href="../../examples/with-reference.json">with-reference.json</a> in the engine root. Replace <code>transcript</code> with the exact words in the recording.</p>
+<pre><code class="language-powershell">.\run.ps1 study.engine_v2 encode .\role.wav runs/my_role
+if ($LASTEXITCODE -ne 0) { throw &quot;Reference import failed&quot; }
+$next = &quot;runs/role-&quot; + [guid]::NewGuid().ToString(&quot;N&quot;)
+.\run.ps1 study.engine_v2 batch .\with-reference.json $next --cache runs/cache --target 12 --mode A --warm-slots 1792
+</code></pre>
+<p>Reference encoding uses a separate short-lived worker on the same GPU. <code>runs/my_role</code> must be a new directory. Skip encoding if a verified reference already exists. The reference directory resolves relative to the request file. In <code>report.json</code>, <code>outputs[].kind</code> indicates a full prompt, a prefix build or a hit. Reuse depends on the actual token rows.</p>
+<p><a href="api.html">Session API</a> · <a href="limits.html">Troubleshooting</a></p></article>
+ <nav class="step" aria-label="Adjacent pages"><a href="index.html"><small>Previous</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>Start here</strong></a><a href="architecture.html"><small>Next</small><strong>Architecture<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>On this page</div><nav aria-label="On this page"><a href="#topic-1">1 Check the working directory</a><a href="#topic-2">2 Use or prepare a cache</a><a href="#topic-3">3 Prepare requests</a><a href="#topic-4">4 Generate and inspect</a><a href="#topic-5">5 Export line one</a><a href="#topic-6">6 Reuse one voice for several lines</a></nav><a href="#main" class="backtop">Back to top ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>Independent research · No affiliation with Fish Audio</p></div>
+<nav aria-label="Resources">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../../LICENSE">Noncommercial license</a>
+<a href="../../data/summary.csv" download>Download CSV</a>
+<a href="../../data/benchmarks.json" download>Data JSON</a>
+<a href="../../llms.txt">llms.txt</a>
+<a href="sources.html">Sources & terms</a>
+</nav></div></footer>
+</body></html>

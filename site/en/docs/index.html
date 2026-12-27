@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid inference for Drama 3 · Drama 3</title>
+<meta name="description" content="Hybrid inference for Drama 3 · Hybrid inference guide">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="alternate" hreflang="zh-CN" href="../../docs/index.html">
+<link rel="stylesheet" href="../../assets/base.css"><link rel="stylesheet" href="../../assets/docs.css">
+<script defer src="../../assets/base.js"></script><script defer src="../../assets/find-en.js"></script><script defer src="../../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>Hybrid inference</em></a>
+<nav aria-label="Main pages"><a href="../index.html">Home</a><a href="../index.html#results">Benchmarks</a><a href="../plan.html">Planner</a><a aria-current="page" href="index.html">Guide</a></nav>
+<a class="lang" data-language aria-label="切换至简体中文" hreflang="zh-CN" href="../../docs/index.html">中文</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">Technical guide</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search the guide" placeholder="Search docs" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>All chapters</summary><nav aria-label="Chapters"><a href="index.html" aria-current="page"><span class="mono">01</span>Start here</a><a href="start.html"><span class="mono">02</span>Quickstart</a><a href="architecture.html"><span class="mono">03</span>Architecture</a><a href="reference.html"><span class="mono">04</span>CLI &amp; planning</a><a href="api.html"><span class="mono">05</span>Session API</a><a href="measurements.html"><span class="mono">06</span>Measurements</a><a href="limits.html"><span class="mono">07</span>Limits &amp; fixes</a><a href="agent.html"><span class="mono">08</span>Agent guide</a><a href="sources.html"><span class="mono">09</span>Sources &amp; terms</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>Full Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">Guide</a><span>/</span>Start here</div>
+ <article><h1>Hybrid inference for Drama 3</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="index.md" download>Page Markdown ↓</a></div>
+ <p class="release-links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md">Install locally</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.en.md">Studio · REST · MCP</a></p>
+ 
+<p>Suppose three characters share a scene. How long do you wait for the first complete line? Once the voices are ready, how fast can you generate the rest?</p>
+<p>On an RTX 5090 with a 24 GiB cap, the first complete waveform took <strong>33.78 s</strong> on average after the worker was released. That includes framework and model loading. Required files had been read and reference codes were already available. Reference encoding and streaming latency were outside this measurement.</p>
+<p>With the model and roles ready, the 18-line batch averaged <strong>36.01 s</strong> for <strong>59.54 s</strong> of audio. Treat the two measurements separately.</p>
+<h2 id="topic-1">Find your starting point</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">Goal</th>
+<th scope="col">Open</th>
+<th scope="col">What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check a machine</td>
+<td><a href="../plan.html">Planner</a></td>
+<td>Three resource inputs, guards and commands</td>
+</tr>
+<tr>
+<td>Generate speech</td>
+<td><a href="start.html">Quickstart</a></td>
+<td>Environment checks, a request and WAV export</td>
+</tr>
+<tr>
+<td>Understand memory</td>
+<td><a href="architecture.html">Architecture</a></td>
+<td>Expert placement, caches and codec</td>
+</tr>
+<tr>
+<td>Tune a profile</td>
+<td><a href="reference.html">CLI and planning</a></td>
+<td>Flags, units, constraints and selection order</td>
+</tr>
+<tr>
+<td>Integrate an app</td>
+<td><a href="api.html">Sessions and data</a></td>
+<td>Python calls, roles and output contract</td>
+</tr>
+<tr>
+<td>Audit the numbers</td>
+<td><a href="measurements.html">Measurements</a></td>
+<td>Paired times, baselines, failures and verifier</td>
+</tr>
+<tr>
+<td>Troubleshoot</td>
+<td><a href="limits.html">Limits and fixes</a></td>
+<td>Memory errors, length caps and negative results</td>
+</tr>
+<tr>
+<td>Automate safely</td>
+<td><a href="agent.html">Agent guide</a></td>
+<td>File map, lifecycle and acceptance checks</td>
+</tr>
+<tr>
+<td>Check provenance</td>
+<td><a href="sources.html">Sources and terms</a></td>
+<td>Pinned upstream versions and scope</td>
+</tr>
+</tbody>
+</table>
+<h2 id="topic-2">What comes with this package</h2>
+<p>The offline site includes a planner, guides, examples and measured data. Speech generation requires a prepared local installation. The page never opens model weights, inspects hardware or uploads text.</p>
+<p>Run the commands from the engine root. It contains <code>run.ps1</code>, <code>.venv</code>, <code>.local/ref</code>, <code>lab</code>, <code>study/engine_v2</code> and a reference to a verified checkpoint. The documentation and the engine subdirectory alone cannot recreate that environment.</p>
+<h2 id="topic-3">How to read the profiles</h2>
+<ul>
+<li>For 24 and 16 GiB, consider sustained batch time alongside <a href="measurements.html">startup and per-line variability</a>.</li>
+<li>12 GiB preserves FP8 and matched a host-uncapped baseline on fixed inputs. Check system commit separately.</li>
+<li>8 GiB uses lossy W8. Review endings, silent tails and stop reasons before using an output.</li>
+<li>All measurements come from one RTX 5090. Capacity caps cannot reproduce another GPU's bandwidth or a physical 32 GB computer's file cache.</li>
+</ul>
+<p><a href="TECHNICAL_DEEP_DIVE.md">Complete English technical guide</a> · <a href="../../llms.txt">Machine index</a> · <a href="../../data/benchmarks.json">Measurement summary</a></p></article>
+ <nav class="step" aria-label="Adjacent pages"><span></span><a href="start.html"><small>Next</small><strong>Quickstart<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>On this page</div><nav aria-label="On this page"><a href="#topic-1">Find your starting point</a><a href="#topic-2">What comes with this package</a><a href="#topic-3">How to read the profiles</a></nav><a href="#main" class="backtop">Back to top ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>Independent research · No affiliation with Fish Audio</p></div>
+<nav aria-label="Resources">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../../LICENSE">Noncommercial license</a>
+<a href="../../data/summary.csv" download>Download CSV</a>
+<a href="../../data/benchmarks.json" download>Data JSON</a>
+<a href="../../llms.txt">llms.txt</a>
+<a href="sources.html">Sources & terms</a>
+</nav></div></footer>
+</body></html>

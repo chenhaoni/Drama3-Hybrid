@@ -1,0 +1,131 @@
+{
+  "schema": "drama3.quality.public.1",
+  "precision": "w8g128_all",
+  "lossy": true,
+  "source_evidence_sha256": "71f9aabb954414ea30141e0ee2f43b9ce15cc0adec3fb2233d763e5840ddc658",
+  "source_m2_sha256": "f05b3fcd42bc96fc2be4f1304de18578b1704deb53eb42191cf5d52a9f001550",
+  "scored": {
+    "sentences": 20,
+    "draws": 5,
+    "held_out": 90,
+    "edited": 5,
+    "s2c": 5,
+    "w8_eos": 100,
+    "fp8_eos": 99,
+    "v1": "SCREENED",
+    "v2": "SCREENED",
+    "v1_advisory_count": {
+      "distance_alert": 47,
+      "stop_change": 1
+    },
+    "v1_holds": 0,
+    "v2_holds": 0,
+    "median_distances": 540,
+    "above_reference_p95": 0
+  },
+  "listening": {
+    "listeners": 1,
+    "pairs": 6,
+    "w8_preferred": 3,
+    "ties": 2,
+    "control_preferred": 1,
+    "s1c_included": false
+  },
+  "control": {
+    "id": "S1C",
+    "scored": false,
+    "selected_after_observed_anomaly": true,
+    "max_frames": 192,
+    "rms_window_ms": 20,
+    "hop_ms": 10,
+    "activity_threshold_dbfs": "max(-65, peak window dBFS - 38)",
+    "rows": [
+      {
+        "seed": 2200,
+        "fp8": {
+          "frames": 62,
+          "finish": "eos",
+          "active_s": 1.6,
+          "trailing_s": 0.82,
+          "tail_rms_dbfs": -57.06142827617033
+        },
+        "w8": {
+          "frames": 192,
+          "finish": "length",
+          "active_s": 1.72,
+          "trailing_s": 6.46,
+          "tail_rms_dbfs": -67.3562742016143
+        }
+      },
+      {
+        "seed": 10103,
+        "fp8": {
+          "frames": 76,
+          "finish": "eos",
+          "active_s": 1.91,
+          "trailing_s": 0.99,
+          "tail_rms_dbfs": -57.32052525395808
+        },
+        "w8": {
+          "frames": 192,
+          "finish": "length",
+          "active_s": 2.17,
+          "trailing_s": 6.11,
+          "tail_rms_dbfs": -67.99933307470879
+        }
+      },
+      {
+        "seed": 20407,
+        "fp8": {
+          "frames": 44,
+          "finish": "eos",
+          "active_s": 1.51,
+          "trailing_s": 0.16,
+          "tail_rms_dbfs": -56.67800380568224
+        },
+        "w8": {
+          "frames": 61,
+          "finish": "eos",
+          "active_s": 1.65,
+          "trailing_s": 0.83,
+          "tail_rms_dbfs": -58.4580522087318
+        }
+      },
+      {
+        "seed": 30911,
+        "fp8": {
+          "frames": 81,
+          "finish": "eos",
+          "active_s": 2.24,
+          "trailing_s": 0.0,
+          "tail_rms_dbfs": -22.35795352122956
+        },
+        "w8": {
+          "frames": 63,
+          "finish": "eos",
+          "active_s": 1.72,
+          "trailing_s": 0.83,
+          "tail_rms_dbfs": -58.15164455631959
+        }
+      },
+      {
+        "seed": 41213,
+        "fp8": {
+          "frames": 59,
+          "finish": "eos",
+          "active_s": 1.74,
+          "trailing_s": 0.21,
+          "tail_rms_dbfs": -58.11758832378957
+        },
+        "w8": {
+          "frames": 75,
+          "finish": "eos",
+          "active_s": 1.79,
+          "trailing_s": 1.39,
+          "tail_rms_dbfs": -59.16450993654
+        }
+      }
+    ]
+  },
+  "scope": "One selected control with five matched seeds. The observed 2/5 cap count cannot estimate a population failure rate."
+}

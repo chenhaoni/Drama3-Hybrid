@@ -1,0 +1,3 @@
+# Preserve checked release bytes on all platforms, including Windows.
+* -text
+*.png binary

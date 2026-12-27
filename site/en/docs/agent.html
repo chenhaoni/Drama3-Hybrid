@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent integration and acceptance · Drama 3</title>
+<meta name="description" content="Agent integration and acceptance · Hybrid inference guide">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="alternate" hreflang="zh-CN" href="../../docs/agent.html">
+<link rel="stylesheet" href="../../assets/base.css"><link rel="stylesheet" href="../../assets/docs.css">
+<script defer src="../../assets/base.js"></script><script defer src="../../assets/find-en.js"></script><script defer src="../../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>Hybrid inference</em></a>
+<nav aria-label="Main pages"><a href="../index.html">Home</a><a href="../index.html#results">Benchmarks</a><a href="../plan.html">Planner</a><a aria-current="page" href="index.html">Guide</a></nav>
+<a class="lang" data-language aria-label="切换至简体中文" hreflang="zh-CN" href="../../docs/agent.html">中文</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">Technical guide</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search the guide" placeholder="Search docs" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>All chapters</summary><nav aria-label="Chapters"><a href="index.html"><span class="mono">01</span>Start here</a><a href="start.html"><span class="mono">02</span>Quickstart</a><a href="architecture.html"><span class="mono">03</span>Architecture</a><a href="reference.html"><span class="mono">04</span>CLI &amp; planning</a><a href="api.html"><span class="mono">05</span>Session API</a><a href="measurements.html"><span class="mono">06</span>Measurements</a><a href="limits.html"><span class="mono">07</span>Limits &amp; fixes</a><a href="agent.html" aria-current="page"><span class="mono">08</span>Agent guide</a><a href="sources.html"><span class="mono">09</span>Sources &amp; terms</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>Full Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">Guide</a><span>/</span>Agent guide</div>
+ <article><h1>Agent integration and acceptance</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="agent.md" download>Page Markdown ↓</a></div>
+ <p class="release-links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md">Install locally</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.en.md">Studio · REST · MCP</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/llms.txt">Agent index</a></p>
+ <p>Start with <a href="../../data/benchmarks.json">benchmarks.json</a>, schema <code>drama3.m2.public.1</code>. Explaining measurements, selecting a profile and verifying public tables require no model load.</p>
+<h2 id="topic-1">Task index</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">Question</th>
+<th scope="col">Read first</th>
+<th scope="col">Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can a profile pass admission?</td>
+<td><a href="reference.html">Planning</a></td>
+<td>Whole GiB input, byte-level guards</td>
+</tr>
+<tr>
+<td>How do I run a batch?</td>
+<td><a href="start.html">Quickstart</a></td>
+<td>Configured local Windows engine</td>
+</tr>
+<tr>
+<td>How do I manage sessions?</td>
+<td><a href="api.html">API contract</a></td>
+<td>Process, thread, stream and reference files</td>
+</tr>
+<tr>
+<td>What do timing and VRAM mean?</td>
+<td><a href="measurements.html">Measurements</a></td>
+<td>Fixed environment, inputs and comparisons</td>
+</tr>
+<tr>
+<td>What can change with W8?</td>
+<td><a href="limits.html">Limitations</a></td>
+<td>Listening and controls</td>
+</tr>
+<tr>
+<td>What can I distribute?</td>
+<td><a href="sources.html">Sources</a></td>
+<td>Review upstream terms for the actual package</td>
+</tr>
+</tbody>
+</table>
+<h2 id="topic-2">Structured data</h2>
+<ul>
+<li><code>tiers["24"|"16"|"12"|"8"]</code> holds engine and baseline keys, speedup and saved seconds. <code>speed = null</code> means no comparable ratio. Never substitute zero, infinity or an uncapped result.</li>
+<li><code>profiles</code> covers 20 configurations. <code>held_s</code> and <code>audio_s</code> are means of 18-line totals. <code>waits</code> stores raw round times. <code>local_gib</code>, <code>nonlocal_peak_gib</code>, <code>commit_gib</code> and <code>delta_gib</code> are peak local usage, nonlocal usage, process commit and system commit increase. Failed workers contribute observations up to interruption only.</li>
+<li><code>status</code> is <code>PASS</code>, <code>JOB_LIMIT</code> or <code>UNCAPPED_HOST</code>. The failed lower-tier baselines are <code>b12l4c32</code> and <code>b8l0c8p</code>. Use <code>b12l4c32u</code> for quality and bottleneck diagnosis only.</li>
+<li><code>utterance_ids</code> fixes the order of 18 line IDs. <code>utterances[profile][i]</code> follows <code>utterance_fields</code>, giving two timings in milliseconds and the sample count per round. There are 198 rows covering 11 two-round profiles. Failed profiles and single-run diagnostics are excluded.</li>
+<li><code>pairs</code> records 10 direct comparisons covering 180 line instances. The <code>codes</code> and <code>pcm</code> fields use each profile's reference archive. W8 uses its own archived output.</li>
+<li><a href="../../data/summary.csv">summary.csv</a> is the original release table with a UTF-8 BOM. <code>engine_speedup</code> appears on eligible <strong>baseline rows</strong>. Read with <code>encoding="utf-8-sig"</code>.</li>
+<li><a href="../../data/utterances.csv">utterances.csv</a> is a long table. <code>mean_wait_s = (round_1_ms + round_2_ms) / 2000</code> and <code>audio_s = samples_per_round / 44100</code>.</li>
+<li><a href="../../data/quality.json">quality.json</a> separates automated screening, listening and the five matched S1C controls under schema <code>drama3.quality.public.1</code>.</li>
+</ul>
+<h2 id="topic-3">Minimal verification</h2>
+<p>Run the following at the static package root with standard-library Python 3.10 or later.</p>
+<pre><code class="language-powershell">python -B .\tools\verify.py
+</code></pre>
+<p>Expect <code>PUBLIC_DATA_OK</code> and the evidence digest. This verifies listed files, comparison counts and numerical relations. Aggregates cannot reconstruct the audio or independently prove waveform equality. Establishing package provenance requires a trusted external digest.</p>
+<h2 id="topic-4">Frozen engine code map</h2>
+<p>Paths are relative to the installed engine root. The public documentation omits the model loader.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Location</th>
+<th scope="col">Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lab/env.py</code>, <code>lab/plan.py</code></td>
+<td>Environment, checkpoint, byte constants</td>
+</tr>
+<tr>
+<td><code>lab/compact.py</code>, <code>lab/bench.py</code></td>
+<td>Candidate projection, embedding, sampling and prompts</td>
+</tr>
+<tr>
+<td><code>study/mapped.py</code>, <code>study/graphs.py</code></td>
+<td>Host mapping, address table and graph replay</td>
+</tr>
+<tr>
+<td><code>study/engine_v2/__main__.py</code>, <code>plan.py</code></td>
+<td>CLI and resource selection</td>
+</tr>
+<tr>
+<td><code>layout.py</code>, <code>cache.py</code>, <code>storage.py</code></td>
+<td>Ranking, immutable packing, pinned memory and B2</td>
+</tr>
+<tr>
+<td><code>loader.py</code>, <code>quant.py</code>, <code>linear.py</code></td>
+<td>Weight installation, W8 verification and compute</td>
+</tr>
+<tr>
+<td><code>router.py</code>, <code>segments.py</code>, <code>prefill.py</code></td>
+<td>Expert lookup, segmented graphs and staging</td>
+</tr>
+<tr>
+<td><code>reference.py</code>, <code>prefix.py</code>, <code>codec.py</code></td>
+<td>Reference identity, snapshots and waveform</td>
+</tr>
+<tr>
+<td><code>meter.py</code>, <code>session.py</code></td>
+<td>Telemetry and worker lifetime</td>
+</tr>
+</tbody>
+</table>
+<p>Bare filenames are relative to <code>study/engine_v2/</code>. The experimental <code>lab.ui</code> configurator is a separate interface.</p>
+<h2 id="topic-5">Acceptance sequence</h2>
+<ol>
+<li>Check the working directory and input permissions. Record the full plan JSON. For an FP8-only task, reject <code>precision != "lossless_fp8"</code>.</li>
+<li>Encode new references in a short-lived worker and wait for it to exit. A dedicated worker owns the model and same-device session. Serialize requests.</li>
+<li>Check exit status, <code>report.json</code>, output count, stop reasons and sample counts. Preserve <code>meter.json</code>. Existing output files alone cannot prove this run completed.</li>
+<li>To compare performance, fix reference codes, prompt hashes, seeds, chunking and order. Report speedups only for output-matched runs under equal limits.</li>
+<li>Avoid extrapolating the 24 GiB profile to uncapped 32 GiB or another GPU. A process commit limit does not constrain physical host memory.</li>
+</ol>
+<p><a href="TECHNICAL_DEEP_DIVE.md">Complete English Markdown</a> · <a href="../../llms.txt">Machine index</a></p></article>
+ <nav class="step" aria-label="Adjacent pages"><a href="limits.html"><small>Previous</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>Limits &amp; fixes</strong></a><a href="sources.html"><small>Next</small><strong>Sources &amp; terms<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>On this page</div><nav aria-label="On this page"><a href="#topic-1">Task index</a><a href="#topic-2">Structured data</a><a href="#topic-3">Minimal verification</a><a href="#topic-4">Frozen engine code map</a><a href="#topic-5">Acceptance sequence</a></nav><a href="#main" class="backtop">Back to top ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>Independent research · No affiliation with Fish Audio</p></div>
+<nav aria-label="Resources">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../../LICENSE">Noncommercial license</a>
+<a href="../../data/summary.csv" download>Download CSV</a>
+<a href="../../data/benchmarks.json" download>Data JSON</a>
+<a href="../../llms.txt">llms.txt</a>
+<a href="sources.html">Sources & terms</a>
+</nav></div></footer>
+</body></html>

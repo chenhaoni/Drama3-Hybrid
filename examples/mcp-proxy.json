@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "drama3": {
+      "command": "D:/Drama3-Hybrid/.venv/Scripts/python.exe",
+      "cwd": "D:/Drama3-Hybrid",
+      "args": [
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-u",
+        "D:/Drama3-Hybrid/start_mcp.py",
+        "--server",
+        "http://127.0.0.1:7860"
+      ]
+    }
+  }
+}

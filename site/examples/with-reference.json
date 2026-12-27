@@ -1,0 +1,20 @@
+{
+  "references": {
+    "A": {
+      "directory": "runs/my_role",
+      "transcript": "这是一段由我本人录制的参考语音。"
+    }
+  },
+  "requests": [
+    {
+      "text": "我们在下一站见。",
+      "role": "A",
+      "seed": 1214
+    },
+    {
+      "text": "记得带上那把蓝色的伞。",
+      "role": "A",
+      "seed": 1215
+    }
+  ]
+}

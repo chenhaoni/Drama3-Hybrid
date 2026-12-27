@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>命令与资源规划 · Drama 3</title>
+<meta name="description" content="命令与资源规划 · 混合推理引擎技术手册">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="alternate" hreflang="en" href="../en/docs/reference.html">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/docs.css">
+<script defer src="../assets/base.js"></script><script defer src="../assets/find-zh.js"></script><script defer src="../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
+<nav aria-label="主要页面"><a href="../index.html">首页</a><a href="../index.html#results">四档实测</a><a href="../plan.html">配置助手</a><a aria-current="page" href="index.html">技术手册</a></nav>
+<a class="lang" data-language aria-label="Read in English" hreflang="en" href="../en/docs/reference.html">EN</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">技术手册</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="搜索整本手册" placeholder="搜索文档" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>全部章节</summary><nav aria-label="章节"><a href="index.html"><span class="mono">01</span>从这里开始</a><a href="start.html"><span class="mono">02</span>快速上手</a><a href="architecture.html"><span class="mono">03</span>推理架构</a><a href="reference.html" aria-current="page"><span class="mono">04</span>命令与规划</a><a href="api.html"><span class="mono">05</span>会话与数据</a><a href="measurements.html"><span class="mono">06</span>性能与复核</a><a href="limits.html"><span class="mono">07</span>质量与排错</a><a href="agent.html"><span class="mono">08</span>Agent 接入</a><a href="sources.html"><span class="mono">09</span>来源与许可</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>下载完整 Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">技术手册</a><span>/</span>命令与规划</div>
+ <article><h1>命令与资源规划</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="reference.md" download>本页 Markdown ↓</a></div>
+ <p>入口是 <code>study.engine_v2</code>。<code>run.ps1</code> 切换到引擎根目录，使用本机 <code>.venv</code> 和 <code>-E -s -B -X utf8 -u</code> 启动模块。保留断言，不要加 <code>-O</code>。相对参数路径以引擎根目录为基准，JSON 内的角色目录另按 JSON 所在位置解析。</p>
+<h2 id="topic-1">四个子命令</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">命令</th>
+<th scope="col">参数</th>
+<th scope="col">作用与副作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plan</code></td>
+<td><code>--free-vram V --available-ram R --commit-headroom C</code></td>
+<td>只计算，输出 JSON，无 CUDA</td>
+</tr>
+<tr>
+<td><code>prepare</code></td>
+<td><code>CACHE</code></td>
+<td>在 <code>runs/</code> 内建立或验证 FP8 库和 W8 数据</td>
+</tr>
+<tr>
+<td><code>encode</code></td>
+<td><code>WAV OUTPUT</code></td>
+<td>同卡独立进程，写入新目录中的 <code>codes.npy</code> 与 <code>reference.json</code></td>
+</tr>
+<tr>
+<td><code>batch</code></td>
+<td><code>INPUT OUTPUT --cache CACHE</code></td>
+<td>选择计划，执行单会话，按顺序写请求结果</td>
+</tr>
+</tbody>
+</table>
+<p><code>plan</code> 和 <code>batch</code> 共用下表中的选项。只有 <code>batch</code> 支持额外的 <code>--strict-hits</code>，用于严格核验快照命中。<code>--free-vram</code>、<code>--available-ram</code> 和 <code>--commit-headroom</code> 只用于 <code>plan</code>。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">参数</th>
+<th scope="col">默认</th>
+<th scope="col">约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--target</code></td>
+<td>自动</td>
+<td>24、16、12 或 8。固定预设后仍检查余量</td>
+</tr>
+<tr>
+<td><code>--mode</code></td>
+<td><code>auto</code></td>
+<td><code>full</code>、<code>A</code>、<code>B2</code> 或 <code>auto</code>，区分大小写</td>
+</tr>
+<tr>
+<td><code>--gpu-slots</code></td>
+<td>由档位决定</td>
+<td>非负整数，按全局排名分配</td>
+</tr>
+<tr>
+<td><code>--warm-slots</code></td>
+<td>根据模式试选</td>
+<td>非负整数，与 GPU 行合计不超过 10,240</td>
+</tr>
+<tr>
+<td><code>--cache-gib</code></td>
+<td>0</td>
+<td>仅 B2 需要正整数，其余模式为 0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="topic-2">自动选择的顺序</h2>
+<table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">目标 GiB</th>
+<th scope="col" style="text-align: right;">GPU 默认行</th>
+<th scope="col">精度</th>
+<th scope="col">低内存候选锁页行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">2,141</td>
+<td>FP8</td>
+<td>1,792 → 1,536</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">1,458</td>
+<td>FP8</td>
+<td>1,792 → 1,536</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">776</td>
+<td>FP8</td>
+<td>1,792 → 1,536</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td>W8 有损</td>
+<td>3,072 → 2,048</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>未指定目标时，从高到低尝试。若也没有指定 GPU 行数，空闲显存少于 <code>目标 − 1 GiB</code> 时先跳过该档。</li>
+<li><code>auto</code> 在每档先试 <code>full</code>，再试 A。显式提供 <code>warm_slots</code> 时自动模式只试 A。B2 需要明确选择。</li>
+<li>三个资源门槛必须同时满足。无可行方案时抛出 <code>MemoryError</code>。若选中 W8，界面应明确提示有损，并在交付前检查音质。</li>
+<li>实际会话使用 <code>min(设备空闲显存, DXGI 本地预算 − 进程本地用量)</code> 及实时可用内存和整机提交余量重新检查。后台占用变化可能导致预先可行的计划被拒绝。</li>
+</ol>
+<p><strong>目标档是放置策略。</strong> <code>--target 12</code> 本身不会调用显存分配器硬限，也不会创建 Windows Job。正式测量额外用独立运行器施加两项约束。</p>
+<h2 id="topic-3">门槛公式</h2>
+<p>CLI 使用整数 GiB，Python 传入字节。<code>Plan.to_dict()</code> 中带 <code>_guard</code> 的容量和 <code>cache_budget</code> 均为字节。下列符号与 <code>study/engine_v2/plan.py</code> 一致，所有计算均为整数。</p>
+<pre><code class="language-text">G = 2^30       M = 2^20
+E = 3,146,496  S = 3,149,824
+g = gpu_slots  w = warm_slots
+B = cache_budget
+vram_guard = (7040 if W8 else 9728) * M + g * E
+
+full
+  ram_guard    = (10240 - g) * E + 12 * G
+  commit_guard = (10240 - g) * E + 26 * G
+
+A / B2
+  footprint    = (B if B2 else w * S) + 64 * S
+  ram_guard    = footprint + 8 * G
+  commit_guard = footprint + (13 if W8 else 15) * G + g * E
+  lru_slots    = floor(B / S) - w       [B2]
+</code></pre>
+<p>B2 需要 <code>1 ≤ lru_slots ≤ 10240 − g − w</code>。预算太小装不下非空 LRU，太大则超过可用冷行。全锁页模式的 <code>warm_slots</code> 和 <code>cache_budget</code> 必须为零。</p>
+<p>这些门槛用于决定是否放行，不能与运行过程中采到的显存峰值、整机提交增量或物理主存需求互换。个人电脑若只有卡的标称容量，还需要减去驱动和其他程序占用。</p>
+<h2 id="topic-4">固定已测排布</h2>
+<p>下列命令只检查计划。传入的是示例可用值，适合核验行数与模式。执行批量任务时保留 <code>--target</code> 及其后的选项，再提供请求文件、新输出路径和缓存路径。</p>
+<pre><code class="language-powershell">.\run.ps1 study.engine_v2 plan --free-vram 24 --available-ram 64 --commit-headroom 64 --target 24 --mode full
+.\run.ps1 study.engine_v2 plan --free-vram 16 --available-ram 64 --commit-headroom 64 --target 16 --mode full
+.\run.ps1 study.engine_v2 plan --free-vram 12 --available-ram 24 --commit-headroom 26 --target 12 --mode A --warm-slots 1536
+.\run.ps1 study.engine_v2 plan --free-vram 12 --available-ram 24 --commit-headroom 26 --target 12 --mode B2 --warm-slots 1536 --cache-gib 8
+.\run.ps1 study.engine_v2 plan --free-vram 8 --available-ram 24 --commit-headroom 26 --target 8 --mode A --warm-slots 3072
+.\run.ps1 study.engine_v2 plan --free-vram 8 --available-ram 24 --commit-headroom 26 --target 8 --mode B2 --warm-slots 3072 --cache-gib 12
+</code></pre>
+<p>12 GiB、24 GiB 可用内存、26 GiB 提交余量的默认计算选 A 和 1,792 行。固定 1,536 行后，估算内存门槛从 14,436,007,936 降至 13,629,652,992 字节。两种配置都可能满足放行条件，性能数据仍要按各自配置读取。</p></article>
+ <nav class="step" aria-label="前后章节"><a href="architecture.html"><small>上一篇</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>推理架构</strong></a><a href="api.html"><small>下一篇</small><strong>会话与数据<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>本文目录</div><nav aria-label="本文目录"><a href="#topic-1">四个子命令</a><a href="#topic-2">自动选择的顺序</a><a href="#topic-3">门槛公式</a><a href="#topic-4">固定已测排布</a></nav><a href="#main" class="backtop">回到顶部 ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>独立研究项目 · 与 Fish Audio 无官方隶属关系</p></div>
+<nav aria-label="数据与来源">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../LICENSE">非商业许可</a>
+<a href="../data/summary.csv" download>下载 CSV</a>
+<a href="../data/benchmarks.json" download>数据 JSON</a>
+<a href="../llms.txt">llms.txt</a>
+<a href="sources.html">来源与许可</a>
+</nav></div></footer>
+</body></html>

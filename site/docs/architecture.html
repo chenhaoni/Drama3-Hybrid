@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一句台词的推理路径 · Drama 3</title>
+<meta name="description" content="一句台词的推理路径 · 混合推理引擎技术手册">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="alternate" hreflang="en" href="../en/docs/architecture.html">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/docs.css">
+<script defer src="../assets/base.js"></script><script defer src="../assets/find-zh.js"></script><script defer src="../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
+<nav aria-label="主要页面"><a href="../index.html">首页</a><a href="../index.html#results">四档实测</a><a href="../plan.html">配置助手</a><a aria-current="page" href="index.html">技术手册</a></nav>
+<a class="lang" data-language aria-label="Read in English" hreflang="en" href="../en/docs/architecture.html">EN</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">技术手册</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="搜索整本手册" placeholder="搜索文档" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>全部章节</summary><nav aria-label="章节"><a href="index.html"><span class="mono">01</span>从这里开始</a><a href="start.html"><span class="mono">02</span>快速上手</a><a href="architecture.html" aria-current="page"><span class="mono">03</span>推理架构</a><a href="reference.html"><span class="mono">04</span>命令与规划</a><a href="api.html"><span class="mono">05</span>会话与数据</a><a href="measurements.html"><span class="mono">06</span>性能与复核</a><a href="limits.html"><span class="mono">07</span>质量与排错</a><a href="agent.html"><span class="mono">08</span>Agent 接入</a><a href="sources.html"><span class="mono">09</span>来源与许可</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>下载完整 Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">技术手册</a><span>/</span>推理架构</div>
+ <article><h1>一句台词的推理路径</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="architecture.md" download>本页 Markdown ↓</a></div>
+ <p>Drama 3 的模型权重约为 36.88 GiB，其中约 30.01 GiB 是路由专家。<strong>容量问题</strong>是如何存放所有专家，<strong>延迟问题</strong>是如何迅速取到本步需要的那几个。引擎沿着这两个问题拆分工作，主要计算仍在 GPU 上完成。</p>
+<p><a class="diagram" href="../assets/architecture-zh.svg"><img alt="输入、前缀、路由、显存与主存、文件和解码的关系" src="../assets/architecture-zh.svg"></a></p>
+<p><a href="flow.mmd">图的 Mermaid 源文件</a> · <a href="reference.html">参数与估算公式</a> · <a href="api.html">会话代码</a></p>
+<h2 id="topic-1">1　缩小常驻张量，保留采样语义</h2>
+<p>语音合成时，输出头只需考虑 4,096 个语义 ID 和一个 EOS。<code>lab/compact.py</code> 保留这些候选行，再把结果散回原 ID 空间，其余位置填负无穷。采样仍按原始索引进行。输入侧先查出提示嵌入，进入逐帧解码后只需常驻语义表。</p>
+<p>两项分别减少 1,016,590,336 和 1,016,594,432 字节的常驻权重。这里利用了语音路径的候选集合。处理任意词表 logits 的通用模型不能直接套用这些假设。</p>
+<h2 id="topic-2">2　把 10,240 行放在合适的位置</h2>
+<p>模型有 40 层，每层 256 个路由专家。通过固定热度表把各层专家排成一个全局序列。前 <code>g</code> 行放 GPU，低内存模式再把后续 <code>w</code> 行放入锁页区，剩余行从文件取得。排序只改变放置位置，每次路由仍按模型的选择执行。</p>
+<table>
+<thead>
+<tr>
+<th scope="col">部分</th>
+<th scope="col" style="text-align: right;">字节或尺寸</th>
+<th scope="col">不变量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gate 与 up 合并的权重</td>
+<td style="text-align: right;">2,097,152 B</td>
+<td>FP8 原始表示</td>
+</tr>
+<tr>
+<td>对应逆尺度</td>
+<td style="text-align: right;">512 B</td>
+<td>分块尺度</td>
+</tr>
+<tr>
+<td>down 权重</td>
+<td style="text-align: right;">1,048,576 B</td>
+<td>FP8 原始表示</td>
+</tr>
+<tr>
+<td>对应逆尺度</td>
+<td style="text-align: right;">256 B</td>
+<td>分块尺度</td>
+</tr>
+<tr>
+<td>每行有效载荷</td>
+<td style="text-align: right;">3,146,496 B</td>
+<td>四部分之和</td>
+</tr>
+<tr>
+<td>文件行步长</td>
+<td style="text-align: right;">3,149,824 B</td>
+<td>769 × 4,096，约 30.04 GiB 全库</td>
+</tr>
+</tbody>
+</table>
+<p>文件位移使用 <code>rank × 3,149,824</code>。锁页区内部使用 <code>(rank − g) × 3,149,824</code>。两种基址不能混用。只读库记录排序摘要、分片标识和完整 SHA-256。多个档位共用同一个打包顺序。</p>
+<h2 id="topic-3">3　让单帧计算少等 CPU</h2>
+<p>在 <code>full</code> 路径中，地址表只包含 GPU 张量地址和 CUDA 返回的主机设备别名。Triton <code>_gather8</code> 依照当前层 top-8 的顺序，把四类字段取到固定暂存区。主机映射和图的生命周期必须覆盖每次回放。</p>
+<p>引擎使用一张主体图和一张输出图。有效前缀长度由设备侧路径处理，避免让 CPU 在每一层读回专家编号再组织拷贝。图回放依赖稳定的地址，不能序列化指针或跨会话重用设备地址。</p>
+<p>早期实验中，常驻 2,141 行让某条短句的冷专家逻辑载荷从 32.821 降到 15.971 GiB。仅从这个变化无法推断整体速度。路由同步、图调度、预填充和 Codec 仍会消耗时间。首页倍率来自完整请求实测。</p>
+<h2 id="topic-4">4　复用角色提示，仍然重新生成台词</h2>
+<p>预填充维持每块 32 行。对同一层内重复的专家 ID 去重，再按索引恢复顺序。每次自回归完成后同步并释放预填充池，检查请求字节的变化和池容量，随后解码波形。</p>
+<p><code>plan_prefixes</code> 按角色比较实际的 11 列提示行。若有 <code>c</code> 行相同，可复用的边界为 <code>n = 32 × floor((c − 1) / 32)</code>，空前缀取零。原因是第 <code>n − 1</code> 行还依赖第 <code>n</code> 行的标签。</p>
+<ul>
+<li>共用 32 行时，边界为 0。共用 33 行时可缓存 32 行。共用 97 行时可缓存 96 行。</li>
+<li>快照绑定提示前 <code>n + 1</code> 行、角色文本与码、计划、采样、设备、权重、代码、配置和分词器身份。</li>
+<li>恢复时写回原来的 46 个 KV 缓冲和 60 个线性状态。首次封存和磁盘载入做完整核验，内存命中可用 <code>--strict-hits</code> 再算摘要。</li>
+<li>保存的是提示状态。新句仍使用自己的种子采样。改变角色或跨越分块边界时，先重新规划。</li>
+</ul>
+<h2 id="topic-5">5　内存不够时改用分段图</h2>
+<p>模式 A 和 B2 通过同一个 64 行锁页搬运窗提供冷专家。A 让操作系统管理文件缓存。B2 通过 Windows 无缓冲读取和进程内有界 LRU 取得数据，设备自身仍可能带缓存。B2 的预算包含锁页行和 LRU，搬运窗另算。</p>
+<p>每个解码步有 40 个路由边界。CPU 在边界上按 GPU、锁页区和文件分派所需行。为此主体拆为 41 段，按固定顺序共用图池，输出图独立。内存占用更可控，代价是同步与磁盘等待。应用请求读量含重复访问，不能直接用作 SSD 物理读取量。</p>
+<p>Windows 下还要分开报告进程提交、锁页注册量和整机提交增量。<code>进程提交峰值 + 注册量</code> 只适合估算占用，后台活动和驱动回收都会影响整机实测。</p>
+<h2 id="topic-6">6　拆开参考音编码和波形解码</h2>
+<p>新角色的参考音由独立 CUDA 进程用完整 Codec 编码，完成后退出。主进程通过 <code>meta</code> 路径构造仅供解码的模块，跳过 3 GiB 掩码和 911,659,520 字节的编码专用部分。</p>
+<p>完整 Codec 占 4,912,776,712 字节，常驻解码器占 779,891,720 字节，相差约 3.85 GiB。引擎检查保留张量的摘要和实际请求字节。核对波形时固定冷热顺序，以 float32 的位模式逐点比较。</p>
+<h2 id="topic-7">8 GiB 的额外取舍</h2>
+<p><code>w8g128_all</code> 对 328 个非路由专家矩阵使用 128 列分组的对称 INT8 码及 FP16 尺度。路由专家继续使用 FP8。Triton 内核对单行和多行分别计算，在分块内恢复 BF16 值，避免持有整张反量化权重和额外通用矩阵乘工作区。输出张量和其他计算缓冲仍占用显存。</p>
+<p>这一路径有损。它与自身 W8 归档的逐位复现只能说明实现一致。与 FP8 的听感比较需看<a href="limits.html">独立的质量与失败记录</a>。</p></article>
+ <nav class="step" aria-label="前后章节"><a href="start.html"><small>上一篇</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>快速上手</strong></a><a href="reference.html"><small>下一篇</small><strong>命令与规划<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>本文目录</div><nav aria-label="本文目录"><a href="#topic-1">1 缩小常驻张量，保留采样语义</a><a href="#topic-2">2 把 10,240 行放在合适的位置</a><a href="#topic-3">3 让单帧计算少等 CPU</a><a href="#topic-4">4 复用角色提示，仍然重新生成台词</a><a href="#topic-5">5 内存不够时改用分段图</a><a href="#topic-6">6 拆开参考音编码和波形解码</a><a href="#topic-7">8 GiB 的额外取舍</a></nav><a href="#main" class="backtop">回到顶部 ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>独立研究项目 · 与 Fish Audio 无官方隶属关系</p></div>
+<nav aria-label="数据与来源">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../LICENSE">非商业许可</a>
+<a href="../data/summary.csv" download>下载 CSV</a>
+<a href="../data/benchmarks.json" download>数据 JSON</a>
+<a href="../llms.txt">llms.txt</a>
+<a href="sources.html">来源与许可</a>
+</nav></div></footer>
+</body></html>

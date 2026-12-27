@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="344" viewBox="0 0 1050 344" role="img" aria-labelledby="heading">
+<title id="heading">18 句配音的等待时间</title>
+<rect width="1050" height="344" rx="24" fill="#113c33"/>
+<g font-family="Segoe UI,Microsoft YaHei UI,PingFang SC,system-ui,sans-serif"><text x="48" y="64" text-anchor="start" font-size="34" font-weight="700" fill="#f8fff8">18 句配音的等待时间</text>
+<text x="48" y="102" text-anchor="start" font-size="21" font-weight="450" fill="#b3d7c6">24 GiB 限额   /   3 个角色   /   同一段 59.54 秒音频</text>
+<text x="999" y="83" text-anchor="end" font-size="58" font-weight="700" fill="#c0f780">7.40×</text>
+<text x="48" y="166" text-anchor="start" font-size="22" font-weight="600" fill="#f5fff6">原版批量</text>
+<rect x="260" y="142" width="560" height="29" rx="7" fill="#275148"/><rect x="260" y="142" width="560.0" height="29" rx="7" fill="#a4bfbc"/><text x="1000" y="167" text-anchor="end" font-size="28" font-weight="660" fill="#a4bfbc">266.37 s</text>
+<text x="48" y="236" text-anchor="start" font-size="22" font-weight="600" fill="#f5fff6">混合引擎</text>
+<rect x="260" y="212" width="560" height="29" rx="7" fill="#275148"/><rect x="260" y="212" width="75.705" height="29" rx="7" fill="#c0f780"/><text x="1000" y="237" text-anchor="end" font-size="28" font-weight="660" fill="#c0f780">36.01 s</text>
+<text x="48" y="304" text-anchor="start" font-size="19" font-weight="500" fill="#c5ded5">RTX 5090 · 475 W · 正倒序两轮均值 · 模型就绪后计时，基线免计切换时间</text>
+</g></svg>

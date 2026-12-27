@@ -1,0 +1,30 @@
+# Drama 3 Hybrid · Agent entry / 机器入口
+
+> Built with Fish Audio. Independent, local Windows CUDA research. Original work is available for noncommercial use under [LICENSE](LICENSE). Read [NOTICE](NOTICE) and [upstream terms](LICENSE-Fish-Audio.txt). Keep recordings, text, tokens, local paths and generated media private.
+
+## Select the right entry
+
+- [Installation](docs/en/install.md) · [中文安装](docs/install.md) · [CLI](docs/en/start.md) · [中文命令行](docs/start.md)
+- [Local Studio, REST and MCP](studio_web/README.en.md) · [中文工作台](studio_web/README.md)
+- [Agent checklist](docs/en/agent.md) · [中文验收](docs/agent.md) · [Architecture](docs/en/architecture.md) · [Python API](docs/en/api.md)
+- [English handbook](docs/en/TECHNICAL_DEEP_DIVE.md) · [完整中文手册](docs/TECHNICAL_DEEP_DIVE.md)
+- [Interactive planner and results](https://huggingface.co/spaces/Naonao257/Drama3-Hybrid) · [Offline page](site/index.html) · [Source](https://github.com/chenhaoni/Drama3-Hybrid)
+
+## Read-only first
+
+1. For measurements, inspect [benchmarks.json](data/benchmarks.json) with schema `drama3.m2.public.1`, [quality.json](data/quality.json), [summary.csv](data/summary.csv) and [paired timings](data/utterances.csv). From the root, `python -B tools/verify.py` checks [SHA256SUMS](SHA256SUMS) and public arithmetic with Python 3.10+ and the standard library.
+2. For capacity, collect free GPU memory, available physical RAM and system commit headroom in GiB. Never substitute installed capacities. The CLI planner uses integers. Example `.\run.ps1 study.engine_v2 plan --free-vram 12 --available-ram 24 --commit-headroom 26`. An admissible plan cannot establish actual performance.
+3. For an existing Studio, use `http://127.0.0.1:7860` locally. Read `GET /api/engine/status`, `GET /api/agent/guide`, `GET /openapi.json`. These can contain private paths. Do not expose the port or start a competing worker.
+
+## Choose a single execution path
+
+- CLI uses `requests` in [requests.json](examples/requests.json) and a new output directory under `runs/`. Prepare the cache once with `.\run.ps1 study.engine_v2 prepare runs/cache`. See the [WAV helper](examples/export_wav.py).
+- Studio uses `items` in [studio-request.json](examples/studio-request.json). Send JSON to `POST /api/agent/synthesize` only when authorized. `output_dir` is an optional absolute path for this batch. Inspect each `batch.items[]` entry for `wav_path`, `pcm_path`, `codes_path`, `duration_s`, `rtf` and `finish`. An authorized owner can request `unload_after=true` or call `POST /api/engine/unload`.
+- MCP over stdio uses [proxy](examples/mcp-proxy.json) with an existing Studio, or [standalone](examples/mcp-standalone.json) with Studio closed. Substitute absolute paths to the checkout and its Python. `start_mcp.py` resolves its own directory. Use `tools/list` for schemas. The tools are `drama3_hardware`, `drama3_plan`, `drama3_engine_status`, `drama3_list_voices`, `drama3_import_voice`, `drama3_synthesize` and `drama3_unload`.
+
+## Reporting rules
+
+- Serialize all work. Ask the owner before changing a shared session, importing audio, writing outside the approved output directory or loading a model. Obtain rights to voices and text. A 409 response calls for a status check before retrying.
+- Each line is capped at 192 × 2,048 samples at 44,100 Hz. Flag `length` for review. Listen to `eos` lines too. W8 is lossy and two of five separate stop controls reached the cap.
+- Results use profiles on a single RTX 5090 host with 127.11 GiB RAM. Smaller physical GPUs and 32 GB hosts remain unverified. For matched warm batches, the 24 and 16 GiB gains are 7.40× and 7.03×. Keep startup and steady-state results separate. No matched-budget ratio is available for 12 or 8 GiB. A sampled peak of 6.00 GiB does not specify a minimum.
+- The verifier cannot reconstruct private audio or certify a new machine. [Limits](docs/en/limits.md) · [Sources](docs/en/sources.md) · [中文测量](docs/measurements.md)

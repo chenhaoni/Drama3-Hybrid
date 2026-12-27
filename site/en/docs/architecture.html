@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How one line reaches the decoder · Drama 3</title>
+<meta name="description" content="How one line reaches the decoder · Hybrid inference guide">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="alternate" hreflang="zh-CN" href="../../docs/architecture.html">
+<link rel="stylesheet" href="../../assets/base.css"><link rel="stylesheet" href="../../assets/docs.css">
+<script defer src="../../assets/base.js"></script><script defer src="../../assets/find-en.js"></script><script defer src="../../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>Hybrid inference</em></a>
+<nav aria-label="Main pages"><a href="../index.html">Home</a><a href="../index.html#results">Benchmarks</a><a href="../plan.html">Planner</a><a aria-current="page" href="index.html">Guide</a></nav>
+<a class="lang" data-language aria-label="切换至简体中文" hreflang="zh-CN" href="../../docs/architecture.html">中文</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">Technical guide</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search the guide" placeholder="Search docs" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>All chapters</summary><nav aria-label="Chapters"><a href="index.html"><span class="mono">01</span>Start here</a><a href="start.html"><span class="mono">02</span>Quickstart</a><a href="architecture.html" aria-current="page"><span class="mono">03</span>Architecture</a><a href="reference.html"><span class="mono">04</span>CLI &amp; planning</a><a href="api.html"><span class="mono">05</span>Session API</a><a href="measurements.html"><span class="mono">06</span>Measurements</a><a href="limits.html"><span class="mono">07</span>Limits &amp; fixes</a><a href="agent.html"><span class="mono">08</span>Agent guide</a><a href="sources.html"><span class="mono">09</span>Sources &amp; terms</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>Full Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">Guide</a><span>/</span>Architecture</div>
+ <article><h1>How one line reaches the decoder</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="architecture.md" download>Page Markdown ↓</a></div>
+ <p>Drama 3 has about 36.88 GiB of weights, including roughly 30.01 GiB of routed experts. <strong>Capacity</strong> determines where all the experts live. <strong>Latency</strong> depends on how quickly the current step can reach the few it needs. The GPU still performs most of the computation.</p>
+<p><a class="diagram" href="../../assets/architecture-en.svg"><img alt="Prompt, prefix, routing, storage tiers and waveform decoding" src="../../assets/architecture-en.svg"></a></p>
+<p><a href="flow.mmd">Mermaid source</a> · <a href="reference.html">Configuration formulas</a> · <a href="api.html">Session API</a></p>
+<h2 id="topic-1">1　Trim resident tensors while preserving sampling</h2>
+<p>Speech synthesis uses 4,096 semantic IDs plus EOS as output candidates. <code>lab/compact.py</code> keeps those rows, then scatters scores back into the original index space with negative infinity elsewhere. The sampler still sees the original IDs. On input, the prompt embeddings are looked up ahead of time. Only the semantic table stays resident for frame-by-frame generation.</p>
+<p>The head and input changes remove 1,016,590,336 and 1,016,594,432 resident bytes respectively. This relies on a restricted set of speech candidates. A general-purpose model requiring logits across its entire vocabulary cannot assume the same reduction.</p>
+<h2 id="topic-2">2　Place 10,240 expert rows</h2>
+<p>There are 40 layers with 256 routed experts each. A fixed global ranking orders experts across layers. The first <code>g</code> rows go to the GPU. In low-memory mode the next <code>w</code> rows live in pinned memory, and the remaining rows are read from a file. Placement preserves the model's routing decisions.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Component</th>
+<th scope="col" style="text-align: right;">Size</th>
+<th scope="col">Invariant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Combined gate and up weights</td>
+<td style="text-align: right;">2,097,152 B</td>
+<td>Original FP8 representation</td>
+</tr>
+<tr>
+<td>Inverse scales</td>
+<td style="text-align: right;">512 B</td>
+<td>Block scales</td>
+</tr>
+<tr>
+<td>Down weights</td>
+<td style="text-align: right;">1,048,576 B</td>
+<td>Original FP8 representation</td>
+</tr>
+<tr>
+<td>Inverse scales</td>
+<td style="text-align: right;">256 B</td>
+<td>Block scales</td>
+</tr>
+<tr>
+<td>Useful payload per row</td>
+<td style="text-align: right;">3,146,496 B</td>
+<td>Sum of four components</td>
+</tr>
+<tr>
+<td>On-disk stride</td>
+<td style="text-align: right;">3,149,824 B</td>
+<td>769 × 4,096, about 30.04 GiB total</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>rank × 3,149,824</code> as the file offset and <code>(rank − g) × 3,149,824</code> within the warm region. Keep these coordinate systems separate. The read-only bank records its ranking digest, shard identity and full SHA-256. All profiles share the same order.</p>
+<h2 id="topic-3">3　Remove CPU stalls in the frame loop</h2>
+<p>In <code>full</code> mode the lookup table holds GPU tensor addresses and CUDA device aliases for mapped host memory. The Triton <code>_gather8</code> kernel gathers four fields in each layer's top-eight order into fixed scratch buffers. The mapping and graph owners must remain alive through all replays.</p>
+<p>One graph runs the body and another runs the output stage. Device-side prefix lengths and mapped reads reduce CPU round trips to inspect routing IDs and schedule transfers. Replay depends on stable addresses. Never persist pointers or carry them across sessions.</p>
+<p>In one earlier short-line experiment, pinning 2,141 expert rows on the GPU reduced the logical cold payload from 32.821 to 15.971 GiB. Overall speed still depends on routing synchronization, graph scheduling, prefill and waveform decoding. The headline speedups come from complete request measurements.</p>
+<h2 id="topic-4">4　Reuse a prompt and resample each line</h2>
+<p>Prefill uses 32-row chunks. Repeated expert IDs within a layer are deduplicated and mapped back to their original order. After autoregression, the engine synchronizes, evicts the prefill pool, checks the requested byte delta and remaining capacity, then decodes the waveform.</p>
+<p><code>plan_prefixes</code> compares actual 11-column prompt rows for each role. For <code>c</code> shared rows, the boundary is <code>n = 32 × floor((c − 1) / 32)</code>, with zero for an empty prefix. Row <code>n − 1</code> still needs the label from row <code>n</code>.</p>
+<ul>
+<li>Sharing 32 rows gives a zero boundary. Sharing 33 permits 32 cached rows. Sharing 97 permits 96.</li>
+<li>Identity includes <code>n + 1</code> prompt rows, the role transcript and codes, plan, sampling, device, weights, code, configuration and tokenizer.</li>
+<li>Restore writes in place into 46 KV buffers and 60 linear states. Sealing and disk reads use full checks. <code>--strict-hits</code> recomputes digests for in-memory hits too.</li>
+<li>Snapshots hold prompt state. Every new line still uses its own seed. Replan when changing roles or chunk boundaries.</li>
+</ul>
+<h2 id="topic-5">5　Use segmented graphs when host memory is tight</h2>
+<p>A and B2 share a 64-row pinned window for cold experts. A uses the operating system file cache. B2 uses Windows unbuffered reads and a bounded process-local LRU. Device caches can still intervene. The B2 budget covers pinned rows and LRU entries. The transfer window is separate.</p>
+<p>Each step has 40 routing boundaries. The CPU dispatches rows from the GPU, pinned region or file at these boundaries. The body becomes 41 ordered segments sharing a graph pool. The output graph stays separate. This bounds storage at the cost of synchronization and I/O. Requested bytes include repeat reads and cannot be equated to physical SSD traffic.</p>
+<p>On Windows, track process commit, registered host bytes and the system-wide change separately. <code>Peak process commit + registered bytes</code> is a planning estimate. Background activity and driver cleanup can change the observed system total.</p>
+<h2 id="topic-6">6　Separate reference import and waveform decoding</h2>
+<p>A separate CUDA process encodes a new voice with the full codec and exits. The main process constructs a decode-only module through <code>meta</code>, omitting 3 GiB of masks and 911,659,520 bytes of encoder-only data.</p>
+<p>The full codec uses 4,912,776,712 bytes and the resident decoder uses 779,891,720 bytes, a reduction of about 3.85 GiB. The engine verifies retained tensor digests and requested memory. Audio comparisons preserve cold and warm order and compare float32 bit patterns sample by sample.</p>
+<h2 id="topic-7">The additional tradeoff at 8 GiB</h2>
+<p><code>w8g128_all</code> packs 328 matrices outside the routed expert bank into symmetric INT8 groups of 128 columns with FP16 scales. Routed experts remain FP8. Triton handles one-row and multi-row inputs separately, reconstructing BF16 values within tiles. This avoids a full dequantized parameter and an external general matrix multiply workspace. Outputs and other working buffers still occupy memory.</p>
+<p>This path is lossy. Matching the W8 archive bit for bit establishes implementation consistency only. See <a href="limits.html">quality checks and known failures</a> for the comparison with FP8.</p></article>
+ <nav class="step" aria-label="Adjacent pages"><a href="start.html"><small>Previous</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>Quickstart</strong></a><a href="reference.html"><small>Next</small><strong>CLI &amp; planning<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>On this page</div><nav aria-label="On this page"><a href="#topic-1">1 Trim resident tensors while preserving sampling</a><a href="#topic-2">2 Place 10,240 expert rows</a><a href="#topic-3">3 Remove CPU stalls in the frame loop</a><a href="#topic-4">4 Reuse a prompt and resample each line</a><a href="#topic-5">5 Use segmented graphs when host memory is tight</a><a href="#topic-6">6 Separate reference import and waveform decoding</a><a href="#topic-7">The additional tradeoff at 8 GiB</a></nav><a href="#main" class="backtop">Back to top ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>Independent research · No affiliation with Fish Audio</p></div>
+<nav aria-label="Resources">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../../LICENSE">Noncommercial license</a>
+<a href="../../data/summary.csv" download>Download CSV</a>
+<a href="../../data/benchmarks.json" download>Data JSON</a>
+<a href="../../llms.txt">llms.txt</a>
+<a href="sources.html">Sources & terms</a>
+</nav></div></footer>
+</body></html>

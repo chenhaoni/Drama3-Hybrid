@@ -1,0 +1,12 @@
+{
+  "requests": [
+    {
+      "text": "雨停了。你看，整座城都亮了起来。",
+      "seed": 1214
+    },
+    {
+      "text": "The last train is still at the platform.",
+      "seed": 1215
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "reference": "trace10",
+  "revision": "dd64a85cd82e9521f7202610ede97b367fc83946",
+  "profile_hash": "67944b86ebbf01f141958a2b3d54e2ec3757542622c8e933c7a95897c5d98609",
+  "source": "sequential runs on one device with routing enabled",
+  "rows": [
+    {
+      "name": "slots0",
+      "budget_gib": 6.0,
+      "setting": "0",
+      "slots": 0,
+      "gpu_expert_bytes": 0,
+      "cpu_expert_bytes": 32220119040,
+      "profile": "pilot-hot",
+      "variant": "compact",
+      "frame_hash": "aca2b2ba93b208b4280ca9db5d3e57168f7140d6d007622ada46d8c0c4839e80",
+      "cases": 3,
+      "frames_each": 35,
+      "pcm_equal": 3,
+      "trace_equal": 3,
+      "prefill_gib_each": 9.125274181365967,
+      "decode_gib_each": 32.82051086425781,
+      "decode_hit_fraction": 0.0,
+      "peak_gib": {
+        "allocated": 5.5060272216796875,
+        "reserved": 5.787109375,
+        "peak_working_set": 35.22645950317383,
+        "peak_commit": 54.53201675415039
+      },
+      "load_s": 17.992750299999898,
+      "ar_s": [
+        9.272181799999089,
+        8.130648999998812,
+        8.158843799996248
+      ],
+      "ar_rtf": [
+        5.7045649746088145,
+        5.002254755858644,
+        5.019601166013317
+      ],
+      "warm_prefill_s": [
+        0.7842791000002762,
+        0.7838472999937949
+      ],
+      "warm_decode_s": [
+        7.346369899998535,
+        7.374996500002453
+      ],
+      "warm_ar_median_s": 8.14474639999753
+    },
+    {
+      "name": "slots8",
+      "budget_gib": 8.0,
+      "setting": "auto",
+      "slots": 776,
+      "gpu_expert_bytes": 2441680896,
+      "cpu_expert_bytes": 29778438144,
+      "profile": "pilot-hot",
+      "variant": "compact",
+      "frame_hash": "aca2b2ba93b208b4280ca9db5d3e57168f7140d6d007622ada46d8c0c4839e80",
+      "cases": 3,
+      "frames_each": 35,
+      "pcm_equal": 3,
+      "trace_equal": 3,
+      "prefill_gib_each": 8.457142353057861,
+      "decode_gib_each": 23.586811780929565,
+      "decode_hit_fraction": 0.2813392857142857,
+      "peak_gib": {
+        "allocated": 7.801509857177734,
+        "reserved": 8.083984375,
+        "peak_working_set": 32.807952880859375,
+        "peak_commit": 53.81637191772461
+      },
+      "load_s": 19.25437149999925,
+      "ar_s": [
+        9.448579600000812,
+        8.278735600004438,
+        8.301245599999675
+      ],
+      "ar_rtf": [
+        5.81309096484425,
+        5.093362722658981,
+        5.1072116484373
+      ],
+      "warm_prefill_s": [
+        0.7453292999998666,
+        0.7551294000004418
+      ],
+      "warm_decode_s": [
+        7.533406300004572,
+        7.546116199999233
+      ],
+      "warm_ar_median_s": 8.289990600002056
+    },
+    {
+      "name": "slots10",
+      "budget_gib": 10.0,
+      "setting": "auto",
+      "slots": 1458,
+      "gpu_expert_bytes": 4587591168,
+      "cpu_expert_bytes": 27632527872,
+      "profile": "pilot-hot",
+      "variant": "compact",
+      "frame_hash": "aca2b2ba93b208b4280ca9db5d3e57168f7140d6d007622ada46d8c0c4839e80",
+      "cases": 3,
+      "frames_each": 35,
+      "pcm_equal": 3,
+      "trace_equal": 3,
+      "prefill_gib_each": 7.835896968841553,
+      "decode_gib_each": 19.03589630126953,
+      "decode_hit_fraction": 0.42000000000000004,
+      "peak_gib": {
+        "allocated": 9.800044059753418,
+        "reserved": 10.08203125,
+        "peak_working_set": 30.632152557373047,
+        "peak_commit": 53.49077606201172
+      },
+      "load_s": 20.140131400003156,
+      "ar_s": [
+        9.5110382999992,
+        8.001940399997693,
+        8.007872600006522
+      ],
+      "ar_rtf": [
+        5.85151770410107,
+        4.923068800779831,
+        4.926718494144637
+      ],
+      "warm_prefill_s": [
+        0.7700255999952788,
+        0.7055811000027461
+      ],
+      "warm_decode_s": [
+        7.231914800002414,
+        7.302291500003776
+      ],
+      "warm_ar_median_s": 8.004906500002107
+    },
+    {
+      "name": "slots12",
+      "budget_gib": 12.0,
+      "setting": "auto",
+      "slots": 2141,
+      "gpu_expert_bytes": 6736647936,
+      "cpu_expert_bytes": 25483471104,
+      "profile": "pilot-hot",
+      "variant": "compact",
+      "frame_hash": "aca2b2ba93b208b4280ca9db5d3e57168f7140d6d007622ada46d8c0c4839e80",
+      "cases": 3,
+      "frames_each": 35,
+      "pcm_equal": 3,
+      "trace_equal": 3,
+      "prefill_gib_each": 7.2175819873809814,
+      "decode_gib_each": 15.97069501876831,
+      "decode_hit_fraction": 0.5133928571428572,
+      "peak_gib": {
+        "allocated": 11.792717933654785,
+        "reserved": 12.07421875,
+        "peak_working_set": 28.93968963623047,
+        "peak_commit": 53.840904235839844
+      },
+      "load_s": 20.935614299996814,
+      "ar_s": [
+        8.74897300000157,
+        7.721714100000099,
+        7.831496200000402
+      ],
+      "ar_rtf": [
+        5.382668935547841,
+        4.750663948242249,
+        4.818205669922122
+      ],
+      "warm_prefill_s": [
+        0.6235037000005832,
+        0.6583650999964448
+      ],
+      "warm_decode_s": [
+        7.098210399999516,
+        7.173131100003957
+      ],
+      "warm_ar_median_s": 7.77660515000025
+    }
+  ]
+}

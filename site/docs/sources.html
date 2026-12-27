@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>来源、版本与发布范围 · Drama 3</title>
+<meta name="description" content="来源、版本与发布范围 · 混合推理引擎技术手册">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="alternate" hreflang="en" href="../en/docs/sources.html">
+<link rel="stylesheet" href="../assets/base.css"><link rel="stylesheet" href="../assets/docs.css">
+<script defer src="../assets/base.js"></script><script defer src="../assets/find-zh.js"></script><script defer src="../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">跳到正文</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>混合推理引擎</em></a>
+<nav aria-label="主要页面"><a href="../index.html">首页</a><a href="../index.html#results">四档实测</a><a href="../plan.html">配置助手</a><a aria-current="page" href="index.html">技术手册</a></nav>
+<a class="lang" data-language aria-label="Read in English" hreflang="en" href="../en/docs/sources.html">EN</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">技术手册</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="搜索整本手册" placeholder="搜索文档" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>全部章节</summary><nav aria-label="章节"><a href="index.html"><span class="mono">01</span>从这里开始</a><a href="start.html"><span class="mono">02</span>快速上手</a><a href="architecture.html"><span class="mono">03</span>推理架构</a><a href="reference.html"><span class="mono">04</span>命令与规划</a><a href="api.html"><span class="mono">05</span>会话与数据</a><a href="measurements.html"><span class="mono">06</span>性能与复核</a><a href="limits.html"><span class="mono">07</span>质量与排错</a><a href="agent.html"><span class="mono">08</span>Agent 接入</a><a href="sources.html" aria-current="page"><span class="mono">09</span>来源与许可</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>下载完整 Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">技术手册</a><span>/</span>来源与许可</div>
+ <article><h1>来源、版本与发布范围</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="sources.md" download>本页 Markdown ↓</a></div>
+ <p class="release-links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/install.md">本地安装</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.md">工作台 · REST · MCP</a></p><p><a href="../LICENSE">原创部分许可</a> · <a href="../LICENSE-Fish-Audio.txt">Fish Audio Community License v1.0</a></p>
+ <p>这是独立的本地推理研究项目。Fish Audio 是上游模型和软件的提供者，本文的性能结论由本项目的测试产生。</p>
+<h2 id="topic-1">上游来源</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">组件</th>
+<th scope="col">本次使用的版本或位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/fishaudio/drama-3">Fish Audio Drama 3</a></td>
+<td><code>dd64a85cd82e9521f7202610ede97b367fc83946</code></td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fishaudio/fish-speech/tree/1ff3c3ed2f80d3106a83909dd25b83129c3d816f">Fish Speech</a></td>
+<td><code>1ff3c3ed2f80d3106a83909dd25b83129c3d816f</code></td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/Nebuluss/Drama-3/blob/713d9520b6d39df200cde08d31074dffa1ffdfab/runtime/fp8_offload.py">Nebuluss Windows FP8 offload</a></td>
+<td><code>713d9520b6d39df200cde08d31074dffa1ffdfab</code></td>
+</tr>
+<tr>
+<td>研究引擎</td>
+<td><code>study.engine_v2</code>，冻结后在 M2 独立进程中测量</td>
+</tr>
+<tr>
+<td>试验环境</td>
+<td>Windows 11 / Python 3.12.14 / PyTorch 2.8.0+cu129 / CUDA 12.9 / 驱动 617.14</td>
+</tr>
+</tbody>
+</table>
+<p>M2 的基线由原始检查点、冻结的 Fish Speech 快照、第三方 Windows 暂存池和完整 Codec 组成。结论只适用于这套本地基线。其他后端、操作系统、驱动或官方在线服务的性能需要另行验证。</p>
+<h2 id="topic-2">原始记录的指纹</h2>
+<p>以下为复核的索引值。核对静态发布包本身请用根目录 <a href="../SHA256SUMS">SHA256SUMS</a> 与 <a href="../tools/verify.py">verify.py</a>。</p>
+<pre><code class="language-text">M2 evidence.json
+f05b3fcd42bc96fc2be4f1304de18578b1704deb53eb42191cf5d52a9f001550
+M2 summary.csv
+485d6f0d48ead5360f7818df768716129f54146420aace0bc7b84fbc4df708f7
+M1 frozen.json
+8dbf41224f249621742d0e3883277ae675744b64fc67f55b0855568c745288c1
+FP8 experts.fp8
+37594320abcad418b344787ca91de4d7df70e490cfa376d2ebf787112ab947d7
+W8 codes + scales
+5b1858a58c40dac11172ca066391ebcaf729417934596030ab18eb7e7a6a9f02
+</code></pre>
+<p>W8 值是按固定顺序汇总所有矩阵码和尺度摘要后得到的指纹。它不能用于直接校验单个 <code>.npz</code> 文件。FP8 值针对完整打包库。</p>
+<h2 id="topic-3">包含与排除</h2>
+<p>公开资料包含说明页、资源计算器、汇总结果、归一化音量轮廓、示例请求和离线检查工具。无可播放的角色音频、私人参考音、声学码、模型权重、缓存、虚拟环境和原始试验目录。示例文本仅用于说明格式。</p>
+<p>使用或分发上游材料前，请阅读对应版本的 <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE">Drama 3 许可</a>、<a target="_blank" rel="noopener noreferrer" href="https://github.com/fishaudio/fish-speech/blob/1ff3c3ed2f80d3106a83909dd25b83129c3d816f/LICENSE">Fish Speech 许可</a> 和 <a href="../NOTICE.txt">Notice</a>。模型链接指向当前公开条款，实际使用时还需对照本地固定版本随附的协议。各组件保留各自的授权条件。项目原创代码、文档和示例采用自定义非商业许可。上游材料和声音的权利单独处理。</p>
+<p>请取得声音使用许可，明确合成内容的用途，避免上传私人角色和未经授权的录音。若要分发引擎、权重或服务，需要按实际分发内容重新核对许可、署名和改动说明。</p></article>
+ <nav class="step" aria-label="前后章节"><a href="agent.html"><small>上一篇</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>Agent 接入</strong></a><span></span></nav>
+</div>
+<aside class="toc"><div>本文目录</div><nav aria-label="本文目录"><a href="#topic-1">上游来源</a><a href="#topic-2">原始记录的指纹</a><a href="#topic-3">包含与排除</a></nav><a href="#main" class="backtop">回到顶部 ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>独立研究项目 · 与 Fish Audio 无官方隶属关系</p></div>
+<nav aria-label="数据与来源">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../LICENSE">非商业许可</a>
+<a href="../data/summary.csv" download>下载 CSV</a>
+<a href="../data/benchmarks.json" download>数据 JSON</a>
+<a href="../llms.txt">llms.txt</a>
+<a href="sources.html">来源与许可</a>
+</nav></div></footer>
+</body></html>

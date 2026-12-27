@@ -1,0 +1,16 @@
+flowchart TD
+  A["Line, seed, role"] --> B["11-column prompt"]
+  R["Optional reference"] --> C["Separate CUDA encoder"] --> B
+  B --> D{"Matching prefix?"}
+  D -->|Yes| E["Restore 106 buffers in place"]
+  D -->|No| F["32-row prefill"]
+  E --> F
+  F --> G{"Expert storage"}
+  G -->|full| H["GPU and mapped RAM · one body graph"]
+  G -->|A / B2| I["GPU, pinned RAM, file · 41 segments"]
+  H --> J["Output graph and sampling"]
+  I --> J
+  J -->|Next frame| G
+  J -->|EOS / 192| K["Release prefill pool"]
+  K --> L["Decode PCM"]
+  L --> M["44.1 kHz · float32"]

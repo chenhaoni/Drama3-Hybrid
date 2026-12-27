@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources, versions and release scope · Drama 3</title>
+<meta name="description" content="Sources, versions and release scope · Hybrid inference guide">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="alternate" hreflang="zh-CN" href="../../docs/sources.html">
+<link rel="stylesheet" href="../../assets/base.css"><link rel="stylesheet" href="../../assets/docs.css">
+<script defer src="../../assets/base.js"></script><script defer src="../../assets/find-en.js"></script><script defer src="../../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>Hybrid inference</em></a>
+<nav aria-label="Main pages"><a href="../index.html">Home</a><a href="../index.html#results">Benchmarks</a><a href="../plan.html">Planner</a><a aria-current="page" href="index.html">Guide</a></nav>
+<a class="lang" data-language aria-label="切换至简体中文" hreflang="zh-CN" href="../../docs/sources.html">中文</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">Technical guide</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search the guide" placeholder="Search docs" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>All chapters</summary><nav aria-label="Chapters"><a href="index.html"><span class="mono">01</span>Start here</a><a href="start.html"><span class="mono">02</span>Quickstart</a><a href="architecture.html"><span class="mono">03</span>Architecture</a><a href="reference.html"><span class="mono">04</span>CLI &amp; planning</a><a href="api.html"><span class="mono">05</span>Session API</a><a href="measurements.html"><span class="mono">06</span>Measurements</a><a href="limits.html"><span class="mono">07</span>Limits &amp; fixes</a><a href="agent.html"><span class="mono">08</span>Agent guide</a><a href="sources.html" aria-current="page"><span class="mono">09</span>Sources &amp; terms</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>Full Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">Guide</a><span>/</span>Sources &amp; terms</div>
+ <article><h1>Sources, versions and release scope</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="sources.md" download>Page Markdown ↓</a></div>
+ <p class="release-links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/docs/en/install.md">Install locally</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid/blob/main/studio_web/README.en.md">Studio · REST · MCP</a></p><p><a href="../../LICENSE">Original work license</a> · <a href="../../LICENSE-Fish-Audio.txt">Fish Audio Community License v1.0</a></p>
+ <p>This is independent local inference research. Fish Audio supplies upstream software and model materials. The performance claims come from this project's measurements.</p>
+<h2 id="topic-1">Upstream versions</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">Component</th>
+<th scope="col">Pinned revision or environment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/fishaudio/drama-3">Fish Audio Drama 3</a></td>
+<td><code>dd64a85cd82e9521f7202610ede97b367fc83946</code></td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/fishaudio/fish-speech/tree/1ff3c3ed2f80d3106a83909dd25b83129c3d816f">Fish Speech</a></td>
+<td><code>1ff3c3ed2f80d3106a83909dd25b83129c3d816f</code></td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://github.com/Nebuluss/Drama-3/blob/713d9520b6d39df200cde08d31074dffa1ffdfab/runtime/fp8_offload.py">Nebuluss Windows FP8 offload</a></td>
+<td><code>713d9520b6d39df200cde08d31074dffa1ffdfab</code></td>
+</tr>
+<tr>
+<td>Research engine</td>
+<td><code>study.engine_v2</code> frozen before M2 and measured in isolated processes</td>
+</tr>
+<tr>
+<td>Test environment</td>
+<td>Windows 11 / Python 3.12.14 / PyTorch 2.8.0+cu129 / CUDA 12.9 / driver 617.14</td>
+</tr>
+</tbody>
+</table>
+<p>M2 used the original checkpoint, pinned Fish Speech snapshot, third-party Windows staging pool and full codec as its baseline. Findings apply to this local stack. Other backends, operating systems, drivers and hosted services need separate measurements.</p>
+<h2 id="topic-2">Original evidence digests</h2>
+<p>Use these identifiers to locate the source evidence. Verify the static files separately with <a href="../../SHA256SUMS">SHA256SUMS</a> and <a href="../../tools/verify.py">verify.py</a> at the package root.</p>
+<pre><code class="language-text">M2 evidence.json
+f05b3fcd42bc96fc2be4f1304de18578b1704deb53eb42191cf5d52a9f001550
+M2 summary.csv
+485d6f0d48ead5360f7818df768716129f54146420aace0bc7b84fbc4df708f7
+M1 frozen.json
+8dbf41224f249621742d0e3883277ae675744b64fc67f55b0855568c745288c1
+FP8 experts.fp8
+37594320abcad418b344787ca91de4d7df70e490cfa376d2ebf787112ab947d7
+W8 codes + scales
+5b1858a58c40dac11172ca066391ebcaf729417934596030ab18eb7e7a6a9f02
+</code></pre>
+<p>The W8 digest covers an ordered aggregation of each matrix's code and scale hashes. It cannot verify any individual <code>.npz</code> file directly. The FP8 hash covers the full packed bank.</p>
+<h2 id="topic-3">Distribution boundary</h2>
+<p>This publication includes a site, resource planner, aggregate measurements, normalized amplitude envelopes, sample requests and offline validation tools. It excludes playable character audio, private references, acoustic codes, weights, caches, virtual environments and raw experiment folders. The sample text illustrates the request format.</p>
+<p>Before using or distributing upstream materials, review the applicable <a target="_blank" rel="noopener noreferrer" href="https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE">Drama 3 agreement</a>, <a target="_blank" rel="noopener noreferrer" href="https://github.com/fishaudio/fish-speech/blob/1ff3c3ed2f80d3106a83909dd25b83129c3d816f/LICENSE">Fish Speech agreement</a> and <a href="../../NOTICE.txt">Notice</a>. The public model link leads to the current terms. Check the agreement shipped with the pinned revision as well. Components retain their respective terms. Original code, documentation and examples use a custom noncommercial license. Upstream materials and voices retain separate terms.</p>
+<p>Obtain permission to use voices, consider the intended use of generated content, and keep private or unlicensed recordings out of public packages. Review licensing, attribution and change notices for any future distribution of an engine, model or service.</p></article>
+ <nav class="step" aria-label="Adjacent pages"><a href="agent.html"><small>Previous</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>Agent guide</strong></a><span></span></nav>
+</div>
+<aside class="toc"><div>On this page</div><nav aria-label="On this page"><a href="#topic-1">Upstream versions</a><a href="#topic-2">Original evidence digests</a><a href="#topic-3">Distribution boundary</a></nav><a href="#main" class="backtop">Back to top ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>Independent research · No affiliation with Fish Audio</p></div>
+<nav aria-label="Resources">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../../LICENSE">Noncommercial license</a>
+<a href="../../data/summary.csv" download>Download CSV</a>
+<a href="../../data/benchmarks.json" download>Data JSON</a>
+<a href="../../llms.txt">llms.txt</a>
+<a href="sources.html">Sources & terms</a>
+</nav></div></footer>
+</body></html>

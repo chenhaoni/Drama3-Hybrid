@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session and data contract · Drama 3</title>
+<meta name="description" content="Session and data contract · Hybrid inference guide">
+<meta name="theme-color" content="#f6f7f3">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../assets/mark.svg">
+<link rel="alternate" hreflang="zh-CN" href="../../docs/api.html">
+<link rel="stylesheet" href="../../assets/base.css"><link rel="stylesheet" href="../../assets/docs.css">
+<script defer src="../../assets/base.js"></script><script defer src="../../assets/find-en.js"></script><script defer src="../../assets/docs.js"></script>
+</head>
+<body class="page-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="frame bar">
+<a class="brand" href="../index.html"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#163730"/><g stroke="#c1fb76" stroke-linecap="round" stroke-width="3.1"><path d="M9 19v4M15 14v14M21 8v26M27 16v10M33 18.5v5"/></g></svg><span>Drama 3</span><em>Hybrid inference</em></a>
+<nav aria-label="Main pages"><a href="../index.html">Home</a><a href="../index.html#results">Benchmarks</a><a href="../plan.html">Planner</a><a aria-current="page" href="index.html">Guide</a></nav>
+<a class="lang" data-language aria-label="切换至简体中文" hreflang="zh-CN" href="../../docs/api.html">中文</a>
+</div></header>
+<main id="main">
+<div class="frame handbook">
+<aside class="guide-index">
+ <div class="booktitle">Technical guide</div>
+ <div class="query"><label for="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></label>
+ <input id="query" type="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search the guide" placeholder="Search docs" aria-controls="matches"><kbd>/</kbd></div>
+ <div id="matches" aria-live="polite" hidden></div>
+ <details id="chapters" open><summary>All chapters</summary><nav aria-label="Chapters"><a href="index.html"><span class="mono">01</span>Start here</a><a href="start.html"><span class="mono">02</span>Quickstart</a><a href="architecture.html"><span class="mono">03</span>Architecture</a><a href="reference.html"><span class="mono">04</span>CLI &amp; planning</a><a href="api.html" aria-current="page"><span class="mono">05</span>Session API</a><a href="measurements.html"><span class="mono">06</span>Measurements</a><a href="limits.html"><span class="mono">07</span>Limits &amp; fixes</a><a href="agent.html"><span class="mono">08</span>Agent guide</a><a href="sources.html"><span class="mono">09</span>Sources &amp; terms</a></nav></details>
+ <a class="download" href="TECHNICAL_DEEP_DIVE.md" download>Full Markdown ↓</a>
+</aside>
+<div class="reading">
+ <div class="crumb"><a href="../index.html">Drama 3</a><span>/</span><a href="index.html">Guide</a><span>/</span>Session API</div>
+ <article><h1>Session and data contract</h1>
+ <div class="byline"><span>Built with Fish Audio</span><a href="api.md" download>Page Markdown ↓</a></div>
+ <p><strong>One dedicated process, one active session, one owning thread and one CUDA stream.</strong> A session temporarily patches process-wide dispatch and owns its graph buffers. Queue incoming requests and consume them serially on one worker thread. Keep live session objects on that thread.</p>
+<h2 id="topic-1">Request format</h2>
+<p>The <a href="../../examples/requests.json">plain example</a> and <a href="../../examples/with-reference.json">role example</a> use the same batch command. Save a UTF-8 object without a BOM.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">Field</th>
+<th scope="col">Type</th>
+<th scope="col">Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requests</code></td>
+<td>Nonempty array</td>
+<td>Preserve order</td>
+</tr>
+<tr>
+<td><code>requests[].text</code></td>
+<td>String</td>
+<td>At least one non-whitespace character</td>
+</tr>
+<tr>
+<td><code>requests[].seed</code></td>
+<td>Integer</td>
+<td>Per-line value. Examples use small positive integers</td>
+</tr>
+<tr>
+<td><code>requests[].role</code></td>
+<td>Optional string</td>
+<td>Must match a supplied role. Omit for unconditioned speech</td>
+</tr>
+<tr>
+<td><code>references</code></td>
+<td>Optional mapping</td>
+<td>Role name to reference directory and transcript</td>
+</tr>
+<tr>
+<td><code>references.A.directory</code></td>
+<td>String</td>
+<td>Path relative to the request file</td>
+</tr>
+<tr>
+<td><code>references.A.transcript</code></td>
+<td>Nonempty string</td>
+<td>Check manually against the recording verbatim</td>
+</tr>
+</tbody>
+</table>
+<p>Reference import produces <code>codes.npy</code> with <code>int64</code> shape <code>[10, F]</code> and values from 0 to 4,095. <code>reference.json</code> records the device, revision, sampling information and digests. The loader verifies device identity, codec and codes. CPU reference encoding and unchecked array tuples are unsupported.</p>
+<p>Graph capacity is 512 rows, with 192 reserved for generation. Prompts must contain 1 to 320 rows including reference conditioning. Character count alone cannot predict row count. The current policy fixes <code>temperature=0.7</code>, <code>top_p=0.7</code>, <code>top_k=30</code> and <code>prefill_chunk_size=32</code>.</p>
+<h2 id="topic-2">Minimal Python worker</h2>
+<p>Place <a href="../../examples/session_demo.py">session_demo.py</a> in a configured engine root, select a profile appropriate for the machine and run it in a fresh process. This GPU example prints results without exporting files. Both requests follow <code>stock</code> because there are no references.</p>
+<pre><code class="language-python">from pathlib import Path
+import numpy as np
+from study.engine_v2.meter import Meter
+from study.engine_v2.session import Session, choose
+
+cases = [
+    {&quot;text&quot;: &quot;雨声小了。&quot;, &quot;seed&quot;: 1214},
+    {&quot;text&quot;: &quot;下一班车还有两分钟。&quot;, &quot;seed&quot;: 1215},
+]
+with Meter() as meter:
+    selected = choose(meter, target=12, mode=&quot;A&quot;, warm_slots=1536)
+    with Session(selected, Path(&quot;runs/cache&quot;), meter=meter) as engine:
+        engine.plan_prefixes(cases)
+        for i, case in enumerate(cases):
+            row, codes, pcm = engine.generate(case, label=f&quot;line_{i:04d}&quot;)
+            if row[&quot;finish&quot;] != &quot;eos&quot;:
+                raise RuntimeError(f&quot;Review line {i}&quot;)
+            assert codes.dtype == np.int64 and codes.shape[1] == 11
+            assert pcm.dtype == np.float32 and pcm.shape == (len(codes) * 2048,)
+            assert np.isfinite(pcm).all()
+            print(i, len(codes), len(pcm) / 44100, row[&quot;request_ms&quot;])
+</code></pre>
+<p><code>generate</code> returns a timing record, integer codes and waveform. The batch wrapper adds <code>name</code>, <code>frames</code> and <code>sample_rate</code> to the JSON row. <code>Session.waveform(frames)</code> accepts 1 to 192 rows of CPU int64 codes and returns PCM and decode milliseconds for regression checks.</p>
+<h2 id="topic-3">References and snapshots</h2>
+<p>Run <code>encode</code> and wait for the worker to exit before calling <code>load_reference(directory, transcript)</code>. Pass <code>refs={"A": ref}</code> to <code>Session</code> and set <code>"role": "A"</code> on the request. For existing engine-generated references, <code>generated_references(run, roles)</code> also checks revision, prompt identity and natural termination.</p>
+<p>Call <code>plan_prefixes(cases)</code> for the entire batch before generation. It returns reusable row counts per role. <code>generate(..., kind="auto")</code> chooses a path using the boundary and live snapshot state.</p>
+<table>
+<thead>
+<tr>
+<th scope="col">kind</th>
+<th scope="col">Condition</th>
+<th scope="col">Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stock</code></td>
+<td>No reusable boundary or explicitly requested</td>
+<td>Process the full prompt</td>
+</tr>
+<tr>
+<td><code>build</code></td>
+<td>Positive boundary and no existing snapshot</td>
+<td>Generate and capture the shared state</td>
+</tr>
+<tr>
+<td><code>hit</code></td>
+<td>Matching snapshot exists</td>
+<td>Restore in place and generate the remainder</td>
+</tr>
+</tbody>
+</table>
+<p><code>save_snapshot(role, path)</code> creates a new <code>.safetensors</code> file and returns an external record. Keep the record separately in a trusted location. Plan the same conditions in a new session and call <code>load_snapshot(case, path, record)</code>. A filename, length, digest, prefix or device mismatch prevents restoration. The role name alone establishes no match.</p>
+<h2 id="topic-4">Output checks</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">File</th>
+<th scope="col">Expected contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>request_0000_codes.npy</code></td>
+<td><code>int64 [F, 11]</code>, semantic first column and ten acoustic columns</td>
+</tr>
+<tr>
+<td><code>request_0000_pcm.npy</code></td>
+<td>Mono <code>float32 [2048 × F]</code>, 44,100 Hz, finite values</td>
+</tr>
+<tr>
+<td><code>report.json</code></td>
+<td><code>session</code>, <code>outputs</code> and <code>meter</code>. Check each <code>finish</code> and <code>frames</code></td>
+</tr>
+<tr>
+<td><code>meter.json</code></td>
+<td>Device information, sample columns, stage labels and periodic records</td>
+</tr>
+</tbody>
+</table>
+<p>For bitwise comparisons, check dtype, shape and order before comparing <code>codes.tobytes()</code> and <code>pcm.view(np.uint32)</code>. Replacing the <code>[F, 11]</code> generated array with the <code>[10, F]</code> reference format would lose the semantic column. A floating-point tolerance check cannot establish identical bit patterns.</p>
+<p><code>request_ms</code> covers prompt construction, autoregression, cleanup and decoding. Its components are <code>prompt_ms</code>, <code>ar_ms</code>, <code>trim_ms</code> and <code>wave_ms</code>. <code>finish="eos"</code> indicates a natural stop and <code>"length"</code> indicates the limit. Review content even after a natural stop. On failure, preserve partial files and logs, then check both exit status and the complete report.</p></article>
+ <nav class="step" aria-label="Adjacent pages"><a href="reference.html"><small>Previous</small><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path transform="rotate(180 12 12)" d="M4 12h16M13 5l7 7-7 7"/></svg>CLI &amp; planning</strong></a><a href="measurements.html"><small>Next</small><strong>Measurements<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></strong></a></nav>
+</div>
+<aside class="toc"><div>On this page</div><nav aria-label="On this page"><a href="#topic-1">Request format</a><a href="#topic-2">Minimal Python worker</a><a href="#topic-3">References and snapshots</a><a href="#topic-4">Output checks</a></nav><a href="#main" class="backtop">Back to top ↑</a></aside>
+</div></main>
+<footer><div class="frame foot">
+<div><strong>Built with Fish Audio</strong><p>Independent research · No affiliation with Fish Audio</p></div>
+<nav aria-label="Resources">
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/chenhaoni/Drama3-Hybrid">GitHub</a>
+<a href="../../LICENSE">Noncommercial license</a>
+<a href="../../data/summary.csv" download>Download CSV</a>
+<a href="../../data/benchmarks.json" download>Data JSON</a>
+<a href="../../llms.txt">llms.txt</a>
+<a href="sources.html">Sources & terms</a>
+</nav></div></footer>
+</body></html>

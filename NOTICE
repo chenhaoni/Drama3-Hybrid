@@ -1,0 +1,30 @@
+Built with Fish Audio
+
+These Fish Audio Materials are licensed under the Fish Audio Community License, Version 1.0. Copyright © 39 AI, INC. All Rights Reserved.
+
+Drama 3 Hybrid is an independent research project by chenhaoni. No affiliation
+with or endorsement by Fish Audio is implied. The original contributions are
+published under the custom noncommercial terms in LICENSE.
+
+The setup script obtains these external materials on the user's own machine.
+Fish Speech (original code)
+https://github.com/fishaudio/fish-speech/tree/1ff3c3ed2f80d3106a83909dd25b83129c3d816f
+Drama 3 (checkpoint, codec and tokenizer)
+https://huggingface.co/fishaudio/drama-3/tree/dd64a85cd82e9521f7202610ede97b367fc83946
+Nebuluss/Drama-3 (Windows FP8 staging, streaming callback patch and notice)
+https://github.com/Nebuluss/Drama-3/tree/713d9520b6d39df200cde08d31074dffa1ffdfab
+
+During setup the community patch adds a frame callback to a private local copy
+of the upstream generator. Runtime adapters change expert placement, candidate
+projection, input embeddings, prefix state and codec loading. W8 mode quantizes
+selected non-expert weights. Original model files remain unchanged.
+
+See LICENSE-Fish-Audio.txt for the separate Fish Audio Community License v1.0.
+Respect its use restrictions and any applicable third-party agreements. This
+release is for local use. It supplies no hosted voice generation service.
+Use only voices, recordings and texts for which you have the necessary rights.
+
+Research comparisons referenced in the documentation
+Strata (MIT) https://github.com/Niko1221/Strata/tree/296b59d2f73c8f04a805df29c2fa97655adace78
+audio.cpp https://github.com/0xShug0/audio.cpp/tree/d7d8dd26f5e9edd43098678ed2e7f88524ee58e5
+Those implementations are not part of this source distribution.

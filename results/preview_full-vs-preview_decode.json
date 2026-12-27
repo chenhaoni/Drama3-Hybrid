@@ -1,0 +1,74 @@
+{
+  "revision": "dd64a85cd82e9521f7202610ede97b367fc83946",
+  "trials": 4,
+  "mismatches": [],
+  "slots": 1360,
+  "profile_hash": "67944b86ebbf01f141958a2b3d54e2ec3757542622c8e933c7a95897c5d98609",
+  "full": {
+    "name": "preview_full",
+    "layout": {
+      "full": 4912776712,
+      "removed": {},
+      "loaded": 4912776712
+    },
+    "both_resident": 14555716608,
+    "peak_allocated": 15235975168,
+    "peak_reserved": 15365832704,
+    "peak_working_set": 39044718592,
+    "peak_commit": 58436739072,
+    "load_model_s": 19.92993910000223,
+    "load_codec_s": 6.198193099997297,
+    "first_pcm_s": [
+      3.8773841000001994,
+      2.4064702999967267,
+      2.3108009999996284,
+      2.2739863000024343
+    ],
+    "total_s": [
+      9.867075699999987,
+      8.252242399998067,
+      8.414093400002457,
+      8.298318299996026
+    ],
+    "warm_first_pcm_s": 2.3108009999996284,
+    "warm_total_s": 8.298318299996026,
+    "preview_audio_s": 0.37151927437641724,
+    "total_audio_s": 1.6253968253968254,
+    "max_prefix_vs_final": 0.00019543617963790894
+  },
+  "decode": {
+    "name": "preview_decode",
+    "layout": {
+      "full": 4912776712,
+      "removed": {
+        "masks": 3221225472,
+        "encoder_only": 911659520
+      },
+      "loaded": 779891720
+    },
+    "both_resident": 10422567936,
+    "peak_allocated": 11102826496,
+    "peak_reserved": 11234443264,
+    "peak_working_set": 39781011456,
+    "peak_commit": 57569648640,
+    "load_model_s": 20.14644579999731,
+    "load_codec_s": 5.456080399999337,
+    "first_pcm_s": [
+      3.935999499997706,
+      2.312108400001307,
+      2.3354967999985092,
+      2.2903976000015973
+    ],
+    "total_s": [
+      9.920622799996636,
+      8.178225100004056,
+      8.322988899999473,
+      8.15481010000076
+    ],
+    "warm_first_pcm_s": 2.312108400001307,
+    "warm_total_s": 8.178225100004056,
+    "preview_audio_s": 0.37151927437641724,
+    "total_audio_s": 1.6253968253968254,
+    "max_prefix_vs_final": 0.00019543617963790894
+  }
+}

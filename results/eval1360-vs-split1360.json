@@ -1,0 +1,544 @@
+{
+  "reference": "eval1360",
+  "candidate": "split1360",
+  "revision": "dd64a85cd82e9521f7202610ede97b367fc83946",
+  "slots": 1360,
+  "cases": 18,
+  "frame_hash_equal": 18,
+  "finish_equal": 18,
+  "pcm_equal": 18,
+  "trace_pairs": 18,
+  "trace_equal": 18,
+  "traffic": {
+    "requests": 410240,
+    "estimated_decode": 706687269120,
+    "measured_decode": 706687269120,
+    "estimated_prefill": 673535787264,
+    "measured_prefill": 673535787264,
+    "predicted_hits": 0.4525277886115444
+  },
+  "measurements": [
+    {
+      "id": "S4A",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 42,
+      "reference_frames": 42,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 13440,
+      "estimated_decode": 21975128064,
+      "estimated_prefill": 30983546112,
+      "measured_decode": 21975128064,
+      "measured_prefill": 30983546112
+    },
+    {
+      "id": "S4B",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 105,
+      "reference_frames": 105,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 33600,
+      "estimated_decode": 57058558464,
+      "estimated_prefill": 43390179840,
+      "measured_decode": 57058558464,
+      "measured_prefill": 43390179840
+    },
+    {
+      "id": "S4C",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 93,
+      "reference_frames": 93,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 29760,
+      "estimated_decode": 55356304128,
+      "estimated_prefill": 36568576512,
+      "measured_decode": 55356304128,
+      "measured_prefill": 36568576512
+    },
+    {
+      "id": "S5A",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 34,
+      "reference_frames": 34,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 10880,
+      "estimated_decode": 16937587968,
+      "estimated_prefill": 29429177088,
+      "measured_decode": 16937587968,
+      "measured_prefill": 29429177088
+    },
+    {
+      "id": "S5B",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 69,
+      "reference_frames": 69,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 22080,
+      "estimated_decode": 35237608704,
+      "estimated_prefill": 42612995328,
+      "measured_decode": 35237608704,
+      "measured_prefill": 42612995328
+    },
+    {
+      "id": "S5C",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 65,
+      "reference_frames": 65,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 20800,
+      "estimated_decode": 36801417216,
+      "estimated_prefill": 36005353728,
+      "measured_decode": 36801417216,
+      "measured_prefill": 36005353728
+    },
+    {
+      "id": "S6A",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 52,
+      "reference_frames": 52,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 16640,
+      "estimated_decode": 26792413440,
+      "estimated_prefill": 31804781568,
+      "measured_decode": 26792413440,
+      "measured_prefill": 31804781568
+    },
+    {
+      "id": "S6B",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 107,
+      "reference_frames": 107,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 34240,
+      "estimated_decode": 56489042688,
+      "estimated_prefill": 43950256128,
+      "measured_decode": 56489042688,
+      "measured_prefill": 43950256128
+    },
+    {
+      "id": "S6C",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 107,
+      "reference_frames": 107,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 34240,
+      "estimated_decode": 64109856000,
+      "estimated_prefill": 37043697408,
+      "measured_decode": 64109856000,
+      "measured_prefill": 37043697408
+    },
+    {
+      "id": "S7A",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 32,
+      "reference_frames": 32,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 10240,
+      "estimated_decode": 16110059520,
+      "estimated_prefill": 32072233728,
+      "measured_decode": 16110059520,
+      "measured_prefill": 32072233728
+    },
+    {
+      "id": "S7B",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 78,
+      "reference_frames": 78,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 24960,
+      "estimated_decode": 39976231680,
+      "estimated_prefill": 44397058560,
+      "measured_decode": 39976231680,
+      "measured_prefill": 44397058560
+    },
+    {
+      "id": "S7C",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 172,
+      "reference_frames": 172,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 55040,
+      "estimated_decode": 108437691648,
+      "estimated_prefill": 37219901184,
+      "measured_decode": 108437691648,
+      "measured_prefill": 37219901184
+    },
+    {
+      "id": "S8A",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 38,
+      "reference_frames": 38,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 12160,
+      "estimated_decode": 18945052416,
+      "estimated_prefill": 32128870656,
+      "measured_decode": 18945052416,
+      "measured_prefill": 32128870656
+    },
+    {
+      "id": "S8B",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 71,
+      "reference_frames": 71,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 22720,
+      "estimated_decode": 36316856832,
+      "estimated_prefill": 44431670016,
+      "measured_decode": 36316856832,
+      "measured_prefill": 44431670016
+    },
+    {
+      "id": "S8C",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 52,
+      "reference_frames": 52,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 16640,
+      "estimated_decode": 28507253760,
+      "estimated_prefill": 37295417088,
+      "measured_decode": 28507253760,
+      "measured_prefill": 37295417088
+    },
+    {
+      "id": "S9A",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 34,
+      "reference_frames": 34,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 10880,
+      "estimated_decode": 16962759936,
+      "estimated_prefill": 32257876992,
+      "measured_decode": 16962759936,
+      "measured_prefill": 32257876992
+    },
+    {
+      "id": "S9B",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 72,
+      "reference_frames": 72,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 23040,
+      "estimated_decode": 36829735680,
+      "estimated_prefill": 44563822848,
+      "measured_decode": 36829735680,
+      "measured_prefill": 44563822848
+    },
+    {
+      "id": "S9C",
+      "finish": "eos",
+      "finish_equal": true,
+      "frames": 59,
+      "reference_frames": 59,
+      "frame_hash_equal": true,
+      "first_different_frame": null,
+      "pcm_equal": true,
+      "pcm": {
+        "length_equal": true,
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "snr_db": null
+      },
+      "equal_arrays": {
+        "prompt": true,
+        "ids": true,
+        "weights": true,
+        "pre_chunks": true,
+        "hidden_bf16": true,
+        "layer39_bf16": true
+      },
+      "requests": 18880,
+      "estimated_decode": 33843710976,
+      "estimated_prefill": 37380372480,
+      "measured_decode": 33843710976,
+      "measured_prefill": 37380372480
+    }
+  ]
+}
